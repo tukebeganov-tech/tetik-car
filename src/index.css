@@ -39,3 +39,14 @@
 .product-result>small{font-size:10px;color:#7a8492}
 .product-result .delivery-label{display:inline-block;margin-top:5px;color:#638a1c;font-weight:800}
 @media(max-width:380px){.search-panel{padding:12px}.form-grid{gap:6px}.full-input,.form-grid select{font-size:11px;padding:0 8px}}
+
+/* TETIK.CAR marketplace phase 1 additions */
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:7px;background:#f1f3f5;padding:5px;border-radius:13px;margin:12px 0}
+.mode-switch button{height:38px;border:0;border-radius:10px;background:transparent;color:#697384;font-size:11px;font-weight:800}
+.mode-switch button.chosen{background:#fff;color:#263512;box-shadow:0 2px 7px #11182712}
+.form-gap{margin-top:10px}
+textarea.full-input{height:auto;min-height:78px;padding:11px;resize:vertical;line-height:1.45}
+.secondary-action{margin-top:12px;width:100%;height:44px;border:1px solid #e8ebef;background:#fff;border-radius:12px;color:#263142;font-size:12px;font-weight:800;display:flex;align-items:center;gap:9px;padding:0 12px}
+.secondary-action svg:last-child{margin-left:auto;color:#9aa2ad}
+.success-box{margin-top:12px;padding:12px;border-radius:12px;background:#edf8dc;color:#45651a;font-size:11px;line-height:1.5;display:flex;align-items:center;gap:8px}
+.success-box button{margin-left:auto;border:0;background:transparent;color:inherit;display:grid;place-items:center}
