@@ -48,11 +48,12 @@ export default function App(){
  },[loadProfile,t.noConfig,t.telegramOnly,t.authError])
  useEffect(()=>{
   const tg=(window as any).Telegram?.WebApp;tg?.ready?.();tg?.expand?.()
-  if(!supabase)return
+  const client=supabase
+  if(!client)return
   let alive=true
-  const init=async()=>{setLoading(true);try{await loadProfile();const {data:{user}}=await supabase.auth.getUser();if(alive&&!user&&tg?.initData)await login()}catch(e){if(alive)setError((e as Error).message)}finally{if(alive)setLoading(false)}}
+  const init=async()=>{setLoading(true);try{await loadProfile();const {data:{user}}=await client.auth.getUser();if(alive&&!user&&tg?.initData)await login()}catch(e){if(alive)setError((e as Error).message)}finally{if(alive)setLoading(false)}}
   void init()
-  const {data:listener}=supabase.auth.onAuthStateChange((_event,session)=>{if(!session)setProfile(null);else void loadProfile()})
+  const {data:listener}=client.auth.onAuthStateChange((_event,session)=>{if(!session)setProfile(null);else void loadProfile()})
   return()=>{alive=false;listener.subscription.unsubscribe()}
  },[loadProfile,login])
  useEffect(()=>{if(!supabase)return;void supabase.from('vehicle_brands').select('id,name').order('name').then(({data})=>{if(data)setBrands(data as Choice[])})},[])
