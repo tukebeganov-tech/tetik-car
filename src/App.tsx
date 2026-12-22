@@ -47,6 +47,7 @@ type Product = {
   status: string
   business_id: string
   business_name?: string
+  photo_url?: string | null
 }
 
 const text = {
@@ -119,6 +120,31 @@ function telegramApp() {
   return (window as any).Telegram?.WebApp
 }
 
+async function attachProductPhotos(rows: any[]) {
+  if (!supabase || !rows.length) return rows
+  const ids = [...new Set(rows.map(row => row.product_id || row.id).filter(Boolean))]
+  if (!ids.length) return rows
+  const { data, error } = await supabase
+    .from('product_images')
+    .select('product_id,image_url,sort_order')
+    .in('product_id', ids)
+    .order('sort_order', { ascending: true })
+  if (error) {
+    console.warn('Product photos load failed:', error)
+    return rows
+  }
+  const firstPhotoByProduct = new Map<string, string>()
+  for (const photo of data || []) {
+    if (photo.product_id && photo.image_url && !firstPhotoByProduct.has(photo.product_id)) {
+      firstPhotoByProduct.set(photo.product_id, photo.image_url)
+    }
+  }
+  return rows.map(row => ({
+    ...row,
+    photo_url: firstPhotoByProduct.get(row.product_id || row.id) || null
+  }))
+}
+
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => { const saved = localStorage.getItem('tetik-lang'); return saved === 'ru' ? 'ru' : 'ky' })
   const [tab, setTab] = useState<Tab>('home')
@@ -185,7 +211,7 @@ export default function App() {
         p_limit: 8, p_offset: 0
       })
       if (rpcError) throw rpcError
-      setLatestProducts((data || []) as Product[])
+      setLatestProducts(await attachProductPhotos(data || []) as Product[])
     } catch (e) {
       console.error('Latest products load failed:', e)
       setLatestProducts([])
@@ -488,7 +514,7 @@ export default function App() {
         p_offset: 0
       })
       if (rpcError) throw rpcError
-      setSearchResults((data || []) as Product[])
+      setSearchResults(await attachProductPhotos(data || []) as Product[])
     } catch (e) {
       setError((e as Error).message || t.error)
       setSearchResults([])
@@ -677,6 +703,7 @@ export default function App() {
             <section className="request"><span className="kicker">SMART REQUEST</span><h2>{t.requestTitle}</h2><p>{t.requestSub}</p><button onClick={openRequest}>{t.request}<ArrowRight size={16} /></button></section>
             <section className="section"><div className="heading"><div><span className="kicker">FRESH PARTS</span><h2>{t.latest}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div>
               {latestProducts.length ? latestProducts.map((p: any) => <article className="product-result" key={p.product_id || p.id}>
+                {p.photo_url && <img className="product-photo" src={p.photo_url} alt={p.product_title || p.title || 'Тетик'} loading="lazy" />}
                 <div className="result-top"><span>{p.product_condition === 'new' || p.condition === 'new' ? t.new : t.used}</span><b>{Number(p.product_price ?? p.price ?? 0).toLocaleString()} сом</b></div>
                 <h3>{p.product_title || p.title}</h3>
                 {(p.product_oem || p.oem_number) && <small>OEM: {p.product_oem || p.oem_number}</small>}
@@ -709,6 +736,7 @@ export default function App() {
             </div>
             {searched && <h3 className="results-head">{t.results}: {searchResults.length}</h3>}
             {searchResults.map((p: any) => <article className="product-result" key={p.product_id || p.id}>
+              {p.photo_url && <img className="product-photo" src={p.photo_url} alt={p.product_title || p.title || 'Тетик'} loading="lazy" />}
               <div className="result-top"><span>{p.product_condition === 'new' || p.condition === 'new' ? t.new : t.used}</span><b>{Number(p.product_price ?? p.price ?? 0).toLocaleString()} сом</b></div>
               <h3>{p.product_title || p.title}</h3>
               {(p.product_oem || p.oem_number) && <small>OEM: {p.product_oem || p.oem_number}</small>}
