@@ -227,3 +227,40 @@
   .admin-page .profile-title h1 { font-size: 23px; }
   .admin-page .admin-filter { font-size: 11px; padding: 8px 6px; }
 }
+
+
+/* Release improvements: product management and clear actions */
+.product-actions{display:flex;gap:8px;margin-top:12px}
+.product-actions button,.admin-refresh{min-height:38px;padding:0 13px;border:1px solid #e3e8ed;border-radius:11px;background:#f7f8fa;color:#263142;font:800 11px Manrope,system-ui,sans-serif}
+.product-actions .danger-action{background:#fff2f0;border-color:#f4d5d1;color:#a33129}
+.product-actions button:disabled{opacity:.55}
+.product-call{display:inline-flex;margin-top:5px;color:#587d16;font-size:11px;font-weight:800;text-decoration:none}
+.admin-refresh{margin-top:8px;background:#effad8;border-color:#dce9c5;color:#405d16}
+.secondary-action:disabled{opacity:.6;cursor:wait}
+.success-box{display:flex;align-items:center;gap:8px;margin-top:12px;padding:12px;border-radius:12px;background:#effad8;color:#405d16;font-size:11px;font-weight:700}
+.success-box button{margin-left:auto;border:0;background:transparent;color:inherit;display:grid;place-items:center}
+.product-result .product-actions button{flex:1}
+
+
+/* TETIK.CAR offers and request workflow */
+.offers-page{padding-top:18px;padding-bottom:24px}
+.offers-page .profile-card{padding:16px}
+.offers-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.offers-heading h2,.offers-page .profile-card>h2{font-size:17px;margin:0 0 6px}
+.offers-heading p,.offers-page .profile-card>p{font-size:11px;line-height:1.5;color:#687384;margin:4px 0 12px}
+.offers-add{min-height:38px;padding:0 11px;border:0;border-radius:11px;background:#effad8;color:#405d16;font:800 10px Manrope,system-ui,sans-serif;display:flex;align-items:center;gap:5px}
+.request-card{margin-top:13px;padding:14px;border:1px solid #e8edf0;border-radius:15px;background:#fbfcfd}
+.request-card h3{font-size:14px;margin:0 0 7px;color:#172033}
+.request-card p{font-size:11px;line-height:1.5;color:#687384;margin:7px 0}
+.request-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.request-meta{display:block;margin-top:7px;font-size:10px;color:#788292;line-height:1.5}
+.offer-card{margin-top:10px;padding:12px;border-radius:12px;background:#f1f8e6;border:1px solid #e0edca}
+.offer-price{font-size:17px;font-weight:800;color:#405d16}
+.offer-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}
+.offer-form label{min-width:0;display:flex;flex-direction:column;gap:6px;font-size:10px;font-weight:800;color:#586273}
+.offer-form label:nth-child(3){grid-column:1/-1}
+.offer-form .full-input{height:42px}
+.offer-form .offer-check{flex-direction:row;align-items:center;grid-column:1/-1;font-size:11px}
+.offer-form .offer-check input{width:17px;height:17px;accent-color:#8fbd2d}
+.offer-form .primary{grid-column:1/-1}
+@media(max-width:380px){.offer-form{gap:8px}.offers-page .profile-card{padding:13px}}

@@ -39,6 +39,29 @@ type Product = {
   business_name?: string
 }
 
+type PartRequest = {
+  id: string
+  customer_id: string
+  part_name: string
+  description: string | null
+  budget: number | null
+  status: string
+  created_at: string
+}
+type PartOffer = {
+  id: string
+  request_id: string
+  business_id: string
+  product_id: string | null
+  price: number
+  condition: string
+  description: string | null
+  delivery_available: boolean
+  warranty_days: number
+  status: string
+  created_at: string
+}
+
 const text = {
   ky: {
     home: 'Башкы', search: 'Издөө', add: 'Жарыя', offers: 'Сунуштар', profile: 'Профиль',
@@ -64,7 +87,7 @@ const text = {
     requestPart: 'Керектүү тетик', requestDesc: 'Кошумча маалымат', budget: 'Бюджет (сом)',
     sendRequest: 'Суроо-талап жөнөтүү', requestSent: 'Суроо-талап жөнөтүлдү.', myRequests: 'Менин суроо-талаптарым',
     delivery: 'Жеткирүү бар', logoutConfirm: 'Аккаунттан чыгасызбы?', roleAdmin: 'Администратор',
-    noBusinessYet: 'Дүкөн маалыматтары табылган жок.', open: 'Ачуу', back: 'Артка', admin: 'Админ', adminTitle: 'Администратор панели', pendingShops: 'Текшерүүнү күтүп жаткан дүкөндөр', approve: 'Жактыруу', reject: 'Четке кагуу', noPending: 'Жаңы өтүнмөлөр жок.', allShops: 'Баары', approvedShops: 'Жактырылган', rejectedShops: 'Четке кагылган', searchShops: 'Дүкөн же телефон издөө', approvedNotice: 'Дүкөн жактырылды.', rejectedNotice: 'Дүкөн четке кагылды.'
+    noBusinessYet: 'Дүкөн маалыматтары табылган жок.', open: 'Ачуу', back: 'Артка', admin: 'Админ', adminTitle: 'Администратор панели', pendingShops: 'Текшерүүнү күтүп жаткан дүкөндөр', approve: 'Жактыруу', reject: 'Четке кагуу', noPending: 'Жаңы өтүнмөлөр жок.', allShops: 'Баары', approvedShops: 'Жактырылган', rejectedShops: 'Четке кагылган', searchShops: 'Дүкөн же телефон издөө', approvedNotice: 'Дүкөн жактырылды.', rejectedNotice: 'Дүкөн четке кагылды.', requestList: 'Суроо-талаптар', myOffers: 'Менин сунуштарым', noRequests: 'Азырынча суроо-талап жок.', sendOffer: 'Сунуш жөнөтүү', offerPrice: 'Сунуш баасы (сом)', offerCondition: 'Тетиктин абалы', offerDescription: 'Сунуш жөнүндө маалымат', offerDelivery: 'Жеткирүү бар', offerWarranty: 'Кепилдик (күн)', offerSent: 'Сунуш ийгиликтүү жөнөтүлдү.', noMyRequests: 'Сизде азырынча суроо-талап жок.', requestBudgetLabel: 'Бюджет', offersCount: 'Сунуштар', openRequests: 'Ачык суроо-талаптар',
   },
   ru: {
     home: 'Главная', search: 'Поиск', add: 'Объявить', offers: 'Предложения', profile: 'Профиль',
@@ -90,7 +113,7 @@ const text = {
     requestPart: 'Какая запчасть нужна?', requestDesc: 'Дополнительная информация', budget: 'Бюджет (сом)',
     sendRequest: 'Отправить запрос', requestSent: 'Запрос отправлен.', myRequests: 'Мои запросы',
     delivery: 'Есть доставка', logoutConfirm: 'Выйти из аккаунта?', roleAdmin: 'Администратор',
-    noBusinessYet: 'Данные магазина не найдены.', open: 'Открыть', back: 'Назад', admin: 'Админ', adminTitle: 'Панель администратора', pendingShops: 'Магазины на проверке', approve: 'Одобрить', reject: 'Отклонить', noPending: 'Новых заявок нет.', allShops: 'Все', approvedShops: 'Одобренные', rejectedShops: 'Отклонённые', searchShops: 'Поиск магазина или телефона', approvedNotice: 'Магазин одобрен.', rejectedNotice: 'Магазин отклонён.'
+    noBusinessYet: 'Данные магазина не найдены.', open: 'Открыть', back: 'Назад', admin: 'Админ', adminTitle: 'Панель администратора', pendingShops: 'Магазины на проверке', approve: 'Одобрить', reject: 'Отклонить', noPending: 'Новых заявок нет.', allShops: 'Все', approvedShops: 'Одобренные', rejectedShops: 'Отклонённые', searchShops: 'Поиск магазина или телефона', approvedNotice: 'Магазин одобрен.', rejectedNotice: 'Магазин отклонён.', requestList: 'Запросы на запчасти', myOffers: 'Мои предложения', noRequests: 'Пока нет запросов.', sendOffer: 'Отправить предложение', offerPrice: 'Цена предложения (сом)', offerCondition: 'Состояние детали', offerDescription: 'Комментарий к предложению', offerDelivery: 'Есть доставка', offerWarranty: 'Гарантия (дней)', offerSent: 'Предложение успешно отправлено.', noMyRequests: 'У вас пока нет запросов.', requestBudgetLabel: 'Бюджет', offersCount: 'Предложений', openRequests: 'Открытые запросы',
   }
 }
 
@@ -113,6 +136,8 @@ export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [business, setBusiness] = useState<Business | null>(null)
   const [products, setProducts] = useState<Product[]>([])
+  const [latestProducts, setLatestProducts] = useState<Product[]>([])
+  const [editingProductId, setEditingProductId] = useState<string | null>(null)
   const [adminBusinesses, setAdminBusinesses] = useState<AdminBusiness[]>([])
   const [adminFilter, setAdminFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('pending')
   const [adminSearch, setAdminSearch] = useState('')
@@ -144,8 +169,31 @@ export default function App() {
   const [requestTitle, setRequestTitle] = useState('')
   const [requestDescription, setRequestDescription] = useState('')
   const [requestBudget, setRequestBudget] = useState('')
+  const [myRequests, setMyRequests] = useState<PartRequest[]>([])
+  const [openRequests, setOpenRequests] = useState<PartRequest[]>([])
+  const [myOffers, setMyOffers] = useState<PartOffer[]>([])
+  const [offerDrafts, setOfferDrafts] = useState<Record<string, { price: string; condition: string; description: string; delivery: boolean; warranty: string }>>({})
 
   const t = text[lang]
+
+  const loadLatestProducts = useCallback(async () => {
+    if (!supabase) return
+    try {
+      const { data, error: rpcError } = await supabase.rpc('search_products', {
+        p_brand_id: null, p_model_id: null, p_vehicle_year: null,
+        p_category_id: null, p_query: null, p_condition: null,
+        p_min_price: null, p_max_price: null, p_settlement_id: null,
+        p_limit: 8, p_offset: 0
+      })
+      if (rpcError) throw rpcError
+      setLatestProducts((data || []) as Product[])
+    } catch (e) {
+      console.error('Latest products load failed:', e)
+      setLatestProducts([])
+    }
+  }, [])
+
+  useEffect(() => { void loadLatestProducts() }, [loadLatestProducts])
 
   const loadData = useCallback(async () => {
     if (!supabase) return
@@ -322,26 +370,67 @@ export default function App() {
     }
     setBusy(true)
     try {
-      const { error: insertError } = await supabase.from('products').insert({
+      const payload = {
         business_id: business.id,
         title: productTitle.trim(),
         description: productDescription.trim() || null,
         oem_number: productOem.trim() || null,
         condition: productCondition,
+        quality: 'unknown',
+        warranty_days: 0,
         price: Number(productPrice),
         currency: 'KGS',
         quantity: Number(productQuantity),
         status: 'active'
-      })
-      if (insertError) throw insertError
-      setNotice(t.successProduct)
+      }
+      const result = editingProductId
+        ? await supabase.from('products').update(payload).eq('id', editingProductId).eq('business_id', business.id)
+        : await supabase.from('products').insert(payload)
+      if (result.error) throw result.error
+      setNotice(editingProductId ? (lang === 'ky' ? 'Жарыя жаңыртылды.' : 'Объявление обновлено.') : t.successProduct)
+      setEditingProductId(null)
       setProductTitle('')
       setProductDescription('')
       setProductOem('')
       setProductPrice('')
       setProductQuantity('1')
       await loadData()
+      await loadLatestProducts()
       setTab('shop')
+    } catch (e) {
+      setError((e as Error).message || t.error)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const startEditProduct = (product: Product) => {
+    setEditingProductId(product.id)
+    setProductTitle(product.title)
+    setProductDescription(product.description || '')
+    setProductOem(product.oem_number || '')
+    setProductPrice(String(product.price))
+    setProductQuantity(String(product.quantity))
+    setProductCondition(product.condition || 'used')
+    setMode('seller')
+    setTab('add')
+  }
+
+  const deleteProduct = async (productId: string) => {
+    if (!supabase || !business) return
+    const confirmed = window.confirm(lang === 'ky' ? 'Бул жарыяны өчүрөсүзбү?' : 'Удалить это объявление?')
+    if (!confirmed) return
+    setBusy(true)
+    setError('')
+    try {
+      const { error: updateError } = await supabase.from('products')
+        .update({ status: 'hidden', quantity: 0 })
+        .eq('id', productId)
+        .eq('business_id', business.id)
+      if (updateError) throw updateError
+      setNotice(lang === 'ky' ? 'Жарыя өчүрүлдү.' : 'Объявление удалено.')
+      await loadData()
+      await loadLatestProducts()
     } catch (e) {
       setError((e as Error).message || t.error)
     } finally {
@@ -380,6 +469,92 @@ export default function App() {
     } catch (e) {
       setError((e as Error).message || t.error)
       setSearchResults([])
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const loadOffersData = useCallback(async () => {
+    if (!supabase || !profile) {
+      setMyRequests([])
+      setOpenRequests([])
+      setMyOffers([])
+      return
+    }
+    try {
+      if (mode === 'customer') {
+        const { data: requestsData, error: requestsError } = await supabase
+          .from('requests')
+          .select('id,customer_id,part_name,description,budget,status,created_at')
+          .eq('customer_id', profile.id)
+          .order('created_at', { ascending: false })
+        if (requestsError) throw requestsError
+        const rows = (requestsData || []) as PartRequest[]
+        setMyRequests(rows)
+        setOpenRequests([])
+        if (rows.length) {
+          const { data: offersData, error: offersError } = await supabase
+            .from('offers')
+            .select('id,request_id,business_id,product_id,price,condition,description,delivery_available,warranty_days,status,created_at')
+            .in('request_id', rows.map(r => r.id))
+            .order('created_at', { ascending: false })
+          if (offersError) throw offersError
+          setMyOffers((offersData || []) as PartOffer[])
+        } else setMyOffers([])
+      } else {
+        setMyRequests([])
+        setMyOffers([])
+        if (business?.status === 'approved') {
+          const { data: requestsData, error: requestsError } = await supabase
+            .from('requests')
+            .select('id,customer_id,part_name,description,budget,status,created_at')
+            .eq('status', 'open')
+            .order('created_at', { ascending: false })
+          if (requestsError) throw requestsError
+          setOpenRequests((requestsData || []) as PartRequest[])
+        } else setOpenRequests([])
+      }
+    } catch (e) {
+      setError((e as Error).message || t.error)
+    }
+  }, [profile, mode, business, t.error])
+
+  useEffect(() => {
+    if (tab === 'offers') void loadOffersData()
+  }, [tab, loadOffersData])
+
+  const sendOffer = async (request: PartRequest) => {
+    if (!supabase || !profile || !business || business.status !== 'approved') {
+      setError(t.loginRequired)
+      return
+    }
+    const draft = offerDrafts[request.id] || { price: '', condition: 'used', description: '', delivery: false, warranty: '0' }
+    const price = Number(draft.price)
+    const warranty = Number(draft.warranty || 0)
+    if (!draft.price || !Number.isFinite(price) || price < 0 || !Number.isInteger(warranty) || warranty < 0) {
+      setError(t.required)
+      return
+    }
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const { error: insertError } = await supabase.from('offers').insert({
+        request_id: request.id,
+        business_id: business.id,
+        price,
+        condition: draft.condition,
+        description: draft.description.trim() || null,
+        delivery_available: draft.delivery,
+        warranty_days: warranty,
+        status: 'active'
+      })
+      if (insertError) throw insertError
+      setNotice(t.offerSent)
+      setOfferDrafts(prev => ({ ...prev, [request.id]: { price: '', condition: 'used', description: '', delivery: false, warranty: '0' } }))
+      await loadOffersData()
+    } catch (e) {
+      setError((e as Error).message || t.error)
     } finally {
       setBusy(false)
     }
@@ -459,7 +634,7 @@ export default function App() {
     return matchesStatus && matchesSearch
   }), [adminBusinesses, adminFilter, adminSearch])
 
-  const visibleProducts = useMemo(() => products.filter(p => p.status !== 'deleted'), [products])
+  const visibleProducts = useMemo(() => products.filter(p => p.status === 'active' || p.status === 'sold'), [products])
   const nav = [
     { id: 'home' as Tab, icon: Home, label: t.home },
     { id: 'search' as Tab, icon: Search, label: t.search },
@@ -503,7 +678,15 @@ export default function App() {
               <div className="cats">{categories.map(c => <button className="cat" key={c.ky} onClick={() => { setQuery(lang === 'ky' ? c.ky : c.ru); setTab('search') }}><span><Wrench size={21} /></span><b>{lang === 'ky' ? c.ky : c.ru}</b><ChevronRight size={15} /></button>)}</div>
             </section>
             <section className="request"><span className="kicker">SMART REQUEST</span><h2>{t.requestTitle}</h2><p>{t.requestSub}</p><button onClick={openRequest}>{t.request}<ArrowRight size={16} /></button></section>
-            <section className="section"><div className="heading"><div><span className="kicker">FRESH PARTS</span><h2>{t.latest}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div><div className="empty"><Package size={30} /><b>{t.noProducts}</b></div></section>
+            <section className="section"><div className="heading"><div><span className="kicker">FRESH PARTS</span><h2>{t.latest}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div>
+              {latestProducts.length ? latestProducts.map((p: any) => <article className="product-result" key={p.product_id || p.id}>
+                <div className="result-top"><span>{p.product_condition === 'new' || p.condition === 'new' ? t.new : t.used}</span><b>{Number(p.product_price ?? p.price ?? 0).toLocaleString()} сом</b></div>
+                <h3>{p.product_title || p.title}</h3>
+                {(p.product_oem || p.oem_number) && <small>OEM: {p.product_oem || p.oem_number}</small>}
+                <p>{p.business_name || ''}{p.business_address ? ` · ${p.business_address}` : ''}</p>
+                {p.business_phone && <a className="product-call" href={`tel:${p.business_phone}`}>{p.business_phone}</a>}
+              </article>) : <div className="empty"><Package size={30} /><b>{t.noProducts}</b></div>}
+            </section>
           </>
         )}
 
@@ -555,13 +738,14 @@ export default function App() {
             )}
             {profile && mode === 'seller' && business?.status === 'approved' && (
               <div className="profile-card">
-                <h2>{t.addTitle}</h2>
+                <h2>{editingProductId ? (lang === 'ky' ? 'Жарыяны оңдоо' : 'Изменить объявление') : t.addTitle}</h2>
                 <input className="full-input" value={productTitle} onChange={e => setProductTitle(e.target.value)} placeholder={t.productTitle} />
                 <input className="full-input form-gap" value={productOem} onChange={e => setProductOem(e.target.value)} placeholder={t.oem} />
                 <textarea className="full-input form-gap" rows={3} value={productDescription} onChange={e => setProductDescription(e.target.value)} placeholder={t.productDesc} />
                 <div className="choice-row form-gap"><button className={productCondition === 'new' ? 'chosen' : ''} onClick={() => setProductCondition('new')}>{t.new}</button><button className={productCondition === 'used' ? 'chosen' : ''} onClick={() => setProductCondition('used')}>{t.used}</button></div>
                 <div className="form-grid form-gap"><input className="full-input" inputMode="numeric" value={productPrice} onChange={e => setProductPrice(e.target.value.replace(/[^0-9]/g, ''))} placeholder={t.productPrice} /><input className="full-input" inputMode="numeric" value={productQuantity} onChange={e => setProductQuantity(e.target.value.replace(/[^0-9]/g, ''))} placeholder={t.quantity} /></div>
-                <button className="primary form-gap" disabled={busy} onClick={() => void publishProduct()}>{busy ? t.loading : t.saveProduct}</button>
+                <button className="primary form-gap" disabled={busy} onClick={() => void publishProduct()}>{busy ? t.loading : editingProductId ? (lang === 'ky' ? 'Сактоо' : 'Сохранить') : t.saveProduct}</button>
+                {editingProductId && <button className="secondary-action form-gap" onClick={() => { setEditingProductId(null); setProductTitle(''); setProductDescription(''); setProductOem(''); setProductPrice(''); setProductQuantity('1') }}>{lang === 'ky' ? 'Жокко чыгаруу' : 'Отмена'}</button>}
               </div>
             )}
             {profile && mode === 'customer' && (
@@ -579,7 +763,7 @@ export default function App() {
         {tab === 'admin' && profile?.role === 'admin' && (
           <section className="profile-page admin-page">
             <button className="link" onClick={() => setTab('profile')}><ArrowLeft size={15} />{t.back}</button>
-            <div className="profile-title"><span className="kicker">ADMINISTRATION</span><h1>{t.adminTitle}</h1><p>Дүкөндөрдү башкаруу жана өтүнмөлөрдү текшерүү</p></div>
+            <div className="profile-title"><span className="kicker">ADMINISTRATION</span><h1>{t.adminTitle}</h1><p>Дүкөндөрдү башкаруу жана өтүнмөлөрдү текшерүү</p><button className="secondary-action admin-refresh" disabled={busy} onClick={() => void loadData()}>{lang === 'ky' ? 'Маалыматты жаңыртуу' : 'Обновить данные'}</button></div>
             <div className="profile-card">
               <div className="admin-summary">
                 <span className="admin-summary-icon"><Store size={20} /></span>
@@ -626,12 +810,56 @@ export default function App() {
             <button className="link" onClick={() => setTab('profile')}><ArrowLeft size={15} />{t.back}</button>
             <div className="profile-title"><span className="kicker">SELLER CABINET</span><h1>{t.shop}</h1></div>
             {!business && <div className="profile-card"><Store size={28} /><p>{t.noShop}</p><button className="primary" onClick={() => { setMode('seller'); setTab('add') }}>{t.openShop}</button></div>}
-            {business && <div className="profile-card"><div className="profile-avatar"><Store size={30} /></div><h2>{business.name}</h2><div className="profile-line"><span>{t.shopStatus}</span><b>{business.status === 'approved' ? t.approved : business.status === 'rejected' ? t.rejected : t.pending}</b></div><div className="profile-line"><span>{t.phone}</span><b>{business.phone || '—'}</b></div><div className="profile-line"><span>{t.address}</span><b>{business.address || '—'}</b></div><h3>{t.myProducts} ({visibleProducts.length})</h3>{visibleProducts.map(p => <div className="product-result" key={p.id}><div className="result-top"><span>{p.condition === 'new' ? t.new : t.used}</span><b>{Number(p.price).toLocaleString()} сом</b></div><h3>{p.title}</h3>{p.oem_number && <small>OEM: {p.oem_number}</small>}</div>)}{business.status === 'approved' && <button className="primary form-gap" onClick={() => { setMode('seller'); setTab('add') }}><Plus size={17} />{t.addTitle}</button>}</div>}
+            {business && <div className="profile-card"><div className="profile-avatar"><Store size={30} /></div><h2>{business.name}</h2><div className="profile-line"><span>{t.shopStatus}</span><b>{business.status === 'approved' ? t.approved : business.status === 'rejected' ? t.rejected : t.pending}</b></div><div className="profile-line"><span>{t.phone}</span><b>{business.phone || '—'}</b></div><div className="profile-line"><span>{t.address}</span><b>{business.address || '—'}</b></div><h3>{t.myProducts} ({visibleProducts.length})</h3>{visibleProducts.map(p => <div className="product-result" key={p.id}><div className="result-top"><span>{p.condition === 'new' ? t.new : t.used}</span><b>{Number(p.price).toLocaleString()} сом</b></div><h3>{p.title}</h3>{p.oem_number && <small>OEM: {p.oem_number}</small>}<div className="product-actions"><button onClick={() => startEditProduct(p)}>{lang === 'ky' ? 'Оңдоо' : 'Изменить'}</button><button className="danger-action" disabled={busy} onClick={() => void deleteProduct(p.id)}>{lang === 'ky' ? 'Өчүрүү' : 'Удалить'}</button></div></div>)}{business.status === 'approved' && <button className="primary form-gap" onClick={() => { setMode('seller'); setTab('add') }}><Plus size={17} />{t.addTitle}</button>}</div>}
           </section>
         )}
 
         {tab === 'offers' && (
-          <section className="placeholder-page"><span className="kicker">CUSTOMER & SELLER</span><h1>{t.offers}</h1><p>{t.noOffers}</p></section>
+          <section className="offers-page">
+            <div className="profile-title"><span className="kicker">CUSTOMER & SELLER</span><h1>{t.offers}</h1></div>
+            {!profile && <div className="profile-card"><p>{t.loginRequired}</p></div>}
+            {profile && mode === 'customer' && <>
+              <div className="profile-card">
+                <div className="offers-heading"><div><h2>{t.myRequests}</h2><p>{lang === 'ky' ? 'Суроо-талаптарыңызга дүкөндөр жөнөткөн бааларды көрүңүз.' : 'Здесь отображаются цены, которые магазины прислали на ваши запросы.'}</p></div><button className="offers-add" onClick={openRequest}><Plus size={16}/>{t.request}</button></div>
+                {!myRequests.length && <div className="admin-empty">{t.noMyRequests}</div>}
+                {myRequests.map(r => {
+                  const offers = myOffers.filter(o => o.request_id === r.id)
+                  return <article className="request-card" key={r.id}>
+                    <div className="request-card-top"><h3>{r.part_name}</h3><span className={`admin-status ${r.status === 'open' ? 'status-approved' : ''}`}>{r.status}</span></div>
+                    {r.description && <p>{r.description}</p>}
+                    <div className="request-meta">{t.requestBudgetLabel}: {r.budget != null ? `${Number(r.budget).toLocaleString()} сом` : '—'} · {t.offersCount}: {offers.length}</div>
+                    {offers.map(o => <div className="offer-card" key={o.id}>
+                      <div className="offer-price">{Number(o.price).toLocaleString()} сом</div>
+                      <div className="request-meta">{o.condition === 'new' ? t.new : t.used} · {o.delivery_available ? t.delivery : (lang === 'ky' ? 'Жеткирүү жок' : 'Без доставки')} · {lang === 'ky' ? 'Кепилдик' : 'Гарантия'}: {o.warranty_days || 0} {lang === 'ky' ? 'күн' : 'дн.'}</div>
+                      {o.description && <p>{o.description}</p>}
+                    </div>)}
+                    {!offers.length && <small className="request-meta">{lang === 'ky' ? 'Сатуучулардын сунушу күтүлүүдө.' : 'Ожидаем предложения продавцов.'}</small>}
+                  </article>
+                })}
+              </div>
+            </>}
+            {profile && mode === 'seller' && <>
+              {!business || business.status !== 'approved' ? <div className="profile-card"><p>{t.shopFirst}</p><button className="primary" onClick={() => setTab('shop')}>{t.shop}</button></div> :
+              <div className="profile-card"><h2>{t.openRequests}</h2><p>{lang === 'ky' ? 'Кардарлардын суроо-талаптарын карап, баа сунуштаңыз.' : 'Просматривайте запросы покупателей и отправляйте свою цену.'}</p>
+                {!openRequests.length && <div className="admin-empty">{t.noRequests}</div>}
+                {openRequests.map(r => {
+                  const draft = offerDrafts[r.id] || { price: '', condition: 'used', description: '', delivery: false, warranty: '0' }
+                  return <article className="request-card" key={r.id}>
+                    <h3>{r.part_name}</h3>{r.description && <p>{r.description}</p>}
+                    <div className="request-meta">{t.requestBudgetLabel}: {r.budget != null ? `${Number(r.budget).toLocaleString()} сом` : '—'}</div>
+                    <div className="offer-form">
+                      <label>{t.offerPrice}<input className="full-input" type="number" min="0" value={draft.price} onChange={e => setOfferDrafts(prev => ({ ...prev, [r.id]: { ...draft, price: e.target.value } }))}/></label>
+                      <label>{t.offerCondition}<select className="full-input" value={draft.condition} onChange={e => setOfferDrafts(prev => ({ ...prev, [r.id]: { ...draft, condition: e.target.value } }))}><option value="used">{t.used}</option><option value="new">{t.new}</option></select></label>
+                      <label>{t.offerDescription}<input className="full-input" value={draft.description} onChange={e => setOfferDrafts(prev => ({ ...prev, [r.id]: { ...draft, description: e.target.value } }))}/></label>
+                      <label>{t.offerWarranty}<input className="full-input" type="number" min="0" value={draft.warranty} onChange={e => setOfferDrafts(prev => ({ ...prev, [r.id]: { ...draft, warranty: e.target.value } }))}/></label>
+                      <label className="offer-check"><input type="checkbox" checked={draft.delivery} onChange={e => setOfferDrafts(prev => ({ ...prev, [r.id]: { ...draft, delivery: e.target.checked } }))}/>{t.offerDelivery}</label>
+                      <button className="primary" disabled={busy} onClick={() => void sendOffer(r)}>{busy ? t.loading : t.sendOffer}</button>
+                    </div>
+                  </article>
+                })}
+              </div>}
+            </>}
+          </section>
         )}
 
         {tab === 'profile' && (
