@@ -50,6 +50,29 @@ type Product = {
   photo_url?: string | null
 }
 
+type OrderRow = {
+  id: string
+  customer_id: string
+  business_id: string
+  product_id: string | null
+  offer_id: string | null
+  quantity: number
+  unit_price: number
+  delivery_method: 'pickup' | 'delivery'
+  delivery_address: string | null
+  customer_phone: string | null
+  status: string
+  created_at: string
+  product?: { title?: string | null } | null
+  business?: { name?: string | null } | null
+}
+
+type CatalogRow = { id: string; name?: string | null; name_ky?: string | null; name_ru?: string | null; parent_id?: string | null; brand_id?: string | null; is_active?: boolean | null }
+
+function catalogLabel(row: CatalogRow, lang: Lang) {
+  return (lang === 'ky' ? row.name_ky : row.name_ru) || row.name || row.name_ky || row.name_ru || ''
+}
+
 const text = {
   ky: {
     home: 'Башкы', search: 'Издөө', add: 'Жарыя', offers: 'Сунуштар', profile: 'Профиль',
@@ -76,7 +99,7 @@ const text = {
     requestPart: 'Керектүү тетик', requestDesc: 'Кошумча маалымат', budget: 'Бюджет (сом)',
     sendRequest: 'Суроо-талап жөнөтүү', requestSent: 'Суроо-талап жөнөтүлдү.', myRequests: 'Менин суроо-талаптарым',
     delivery: 'Жеткирүү бар', logoutConfirm: 'Аккаунттан чыгасызбы?', roleAdmin: 'Администратор',
-    noBusinessYet: 'Дүкөн маалыматтары табылган жок.', open: 'Ачуу', back: 'Артка', admin: 'Админ', adminTitle: 'Администратор панели', pendingShops: 'Текшерүүнү күтүп жаткан дүкөндөр', approve: 'Жактыруу', reject: 'Четке кагуу', noPending: 'Жаңы өтүнмөлөр жок.', allShops: 'Баары', approvedShops: 'Жактырылган', rejectedShops: 'Четке кагылган', searchShops: 'Дүкөн же телефон издөө', approvedNotice: 'Дүкөн жактырылды.', rejectedNotice: 'Дүкөн четке кагылды.', openRequests: 'Ачык суроо-талаптар', sendOffer: 'Сунуш жөнөтүү', offerPrice: 'Сунуш баасы (сом)', offerCondition: 'Тетиктин абалы', offerDescription: 'Сунуш жөнүндө маалымат', offerDelivery: 'Жеткирүү бар', offerWarranty: 'Кепилдик (күн)', offerSent: 'Сунуш ийгиликтүү жөнөтүлдү.', noRequests: 'Азырынча суроо-талап жок.', noMyRequests: 'Сизде азырынча суроо-талап жок.', waitingOffers: 'Сатуучулардын сунушу күтүлүүдө.', offersCount: 'Сунуштар', requestBudget: 'Бюджет', contactSeller: 'Сатуучуга чалуу', refresh: 'Жаңыртуу', notificationTitle: 'Билдирүүлөр', noNotifications: 'Азырынча билдирүү жок.', unread: 'Жаңы', markRead: 'Окулду', adminSubtitle: 'Дүкөндөрдү башкаруу жана өтүнмөлөрдү текшерүү', allShopsCount: 'Бардык дүкөндөр', newApplications: 'жаңы өтүнмө', close: 'Жабуу', offerNoPhone: 'Телефон көрсөтүлгөн эмес.', details: 'Толук маалымат', partDetails: 'Тетик жөнүндө маалымат', stock: 'Калдык', warranty: 'Кепилдик', sellerInfo: 'Сатуучу', callSeller: 'Сатуучуга чалуу', closeDetails: 'Жабуу', noDescription: 'Сүрөттөмө берилген эмес.', orderNow: 'Заказ берүү', orderQty: 'Заказдын саны', pickup: 'Өзүм алып кетем', deliveryOrder: 'Жеткирип берүү', deliveryAddress: 'Жеткирүү дареги', orderSuccess: 'Заказ ийгиликтүү түзүлдү. Сатуучу сиз менен байланышат.', orderFailed: 'Заказ түзүлгөн жок.'
+    noBusinessYet: 'Дүкөн маалыматтары табылган жок.', open: 'Ачуу', back: 'Артка', admin: 'Админ', adminTitle: 'Администратор панели', pendingShops: 'Текшерүүнү күтүп жаткан дүкөндөр', approve: 'Жактыруу', reject: 'Четке кагуу', noPending: 'Жаңы өтүнмөлөр жок.', allShops: 'Баары', approvedShops: 'Жактырылган', rejectedShops: 'Четке кагылган', searchShops: 'Дүкөн же телефон издөө', approvedNotice: 'Дүкөн жактырылды.', rejectedNotice: 'Дүкөн четке кагылды.', openRequests: 'Ачык суроо-талаптар', sendOffer: 'Сунуш жөнөтүү', offerPrice: 'Сунуш баасы (сом)', offerCondition: 'Тетиктин абалы', offerDescription: 'Сунуш жөнүндө маалымат', offerDelivery: 'Жеткирүү бар', offerWarranty: 'Кепилдик (күн)', offerSent: 'Сунуш ийгиликтүү жөнөтүлдү.', noRequests: 'Азырынча суроо-талап жок.', noMyRequests: 'Сизде азырынча суроо-талап жок.', waitingOffers: 'Сатуучулардын сунушу күтүлүүдө.', offersCount: 'Сунуштар', requestBudget: 'Бюджет', contactSeller: 'Сатуучуга чалуу', refresh: 'Жаңыртуу', notificationTitle: 'Билдирүүлөр', noNotifications: 'Азырынча билдирүү жок.', unread: 'Жаңы', markRead: 'Окулду', adminSubtitle: 'Дүкөндөрдү башкаруу жана өтүнмөлөрдү текшерүү', allShopsCount: 'Бардык дүкөндөр', newApplications: 'жаңы өтүнмө', close: 'Жабуу', offerNoPhone: 'Телефон көрсөтүлгөн эмес.', details: 'Толук маалымат', partDetails: 'Тетик жөнүндө маалымат', stock: 'Калдык', warranty: 'Кепилдик', sellerInfo: 'Сатуучу', callSeller: 'Сатуучуга чалуу', closeDetails: 'Жабуу', noDescription: 'Сүрөттөмө берилген эмес.', myOrders: 'Менин заказдарым', orderStatus: 'Статус', orderCancel: 'Заказды жокко чыгаруу', orderConfirm: 'Заказды ырастоо', orderReady: 'Даяр', orderDelivering: 'Жеткирүүдө', orderComplete: 'Аяктады', orderCancelled: 'Жокко чыгарылды', orderPending: 'Күтүүдө', orderConfirmed: 'Ырасталды', orderPickup: 'Өзүм алып кетем', orderDelivery: 'Жеткирүү', noOrders: 'Азырынча заказ жок.', orderUpdated: 'Заказдын статусу жаңыртылды.', orderNow: 'Заказ берүү', orderQty: 'Заказдын саны', pickup: 'Өзүм алып кетем', deliveryOrder: 'Жеткирип берүү', deliveryAddress: 'Жеткирүү дареги', orderSuccess: 'Заказ ийгиликтүү түзүлдү. Сатуучу сиз менен байланышат.', orderFailed: 'Заказ түзүлгөн жок.', reviewTitle: 'Заказга баа берүү', reviewRating: 'Баалоо', reviewComment: 'Пикириңиз (милдеттүү эмес)', reviewSubmit: 'Пикир жөнөтүү', reviewSent: 'Пикириңиз сакталды. Рахмат!', reviewAlready: 'Бул заказга мурда баа берилген.', reviewNeedComplete: 'Заказ аяктагандан кийин гана баа бере аласыз.', ratingLabel: 'Рейтинг', reviewsCount: 'пикир', noReviews: 'Азырынча баа жок.'
   },
   ru: {
     home: 'Главная', search: 'Поиск', add: 'Объявить', offers: 'Предложения', profile: 'Профиль',
@@ -103,7 +126,7 @@ const text = {
     requestPart: 'Какая запчасть нужна?', requestDesc: 'Дополнительная информация', budget: 'Бюджет (сом)',
     sendRequest: 'Отправить запрос', requestSent: 'Запрос отправлен.', myRequests: 'Мои запросы',
     delivery: 'Есть доставка', logoutConfirm: 'Выйти из аккаунта?', roleAdmin: 'Администратор',
-    noBusinessYet: 'Данные магазина не найдены.', open: 'Открыть', back: 'Назад', admin: 'Админ', adminTitle: 'Панель администратора', pendingShops: 'Магазины на проверке', approve: 'Одобрить', reject: 'Отклонить', noPending: 'Новых заявок нет.', allShops: 'Все', approvedShops: 'Одобренные', rejectedShops: 'Отклонённые', searchShops: 'Поиск магазина или телефона', approvedNotice: 'Магазин одобрен.', rejectedNotice: 'Магазин отклонён.', openRequests: 'Открытые запросы', sendOffer: 'Отправить предложение', offerPrice: 'Цена предложения (сом)', offerCondition: 'Состояние детали', offerDescription: 'Комментарий к предложению', offerDelivery: 'Есть доставка', offerWarranty: 'Гарантия (дней)', offerSent: 'Предложение успешно отправлено.', noRequests: 'Пока нет запросов.', noMyRequests: 'У вас пока нет запросов.', waitingOffers: 'Ожидаем предложения продавцов.', offersCount: 'Предложений', requestBudget: 'Бюджет', contactSeller: 'Позвонить продавцу', refresh: 'Обновить', notificationTitle: 'Уведомления', noNotifications: 'Пока нет уведомлений.', unread: 'Новое', markRead: 'Прочитано', adminSubtitle: 'Управление магазинами и проверка заявок', allShopsCount: 'Всего магазинов', newApplications: 'новых заявок', close: 'Закрыть', offerNoPhone: 'Телефон не указан.', details: 'Подробнее', partDetails: 'Информация о запчасти', stock: 'В наличии', warranty: 'Гарантия', sellerInfo: 'Продавец', callSeller: 'Позвонить продавцу', closeDetails: 'Закрыть', noDescription: 'Описание не указано.', orderNow: 'Оформить заказ', orderQty: 'Количество', pickup: 'Самовывоз', deliveryOrder: 'Доставка', deliveryAddress: 'Адрес доставки', orderSuccess: 'Заказ успешно создан. Продавец свяжется с вами.', orderFailed: 'Не удалось создать заказ.'
+    noBusinessYet: 'Данные магазина не найдены.', open: 'Открыть', back: 'Назад', admin: 'Админ', adminTitle: 'Панель администратора', pendingShops: 'Магазины на проверке', approve: 'Одобрить', reject: 'Отклонить', noPending: 'Новых заявок нет.', allShops: 'Все', approvedShops: 'Одобренные', rejectedShops: 'Отклонённые', searchShops: 'Поиск магазина или телефона', approvedNotice: 'Магазин одобрен.', rejectedNotice: 'Магазин отклонён.', openRequests: 'Открытые запросы', sendOffer: 'Отправить предложение', offerPrice: 'Цена предложения (сом)', offerCondition: 'Состояние детали', offerDescription: 'Комментарий к предложению', offerDelivery: 'Есть доставка', offerWarranty: 'Гарантия (дней)', offerSent: 'Предложение успешно отправлено.', noRequests: 'Пока нет запросов.', noMyRequests: 'У вас пока нет запросов.', waitingOffers: 'Ожидаем предложения продавцов.', offersCount: 'Предложений', requestBudget: 'Бюджет', contactSeller: 'Позвонить продавцу', refresh: 'Обновить', notificationTitle: 'Уведомления', noNotifications: 'Пока нет уведомлений.', unread: 'Новое', markRead: 'Прочитано', adminSubtitle: 'Управление магазинами и проверка заявок', allShopsCount: 'Всего магазинов', newApplications: 'новых заявок', close: 'Закрыть', offerNoPhone: 'Телефон не указан.', details: 'Подробнее', partDetails: 'Информация о запчасти', stock: 'В наличии', warranty: 'Гарантия', sellerInfo: 'Продавец', callSeller: 'Позвонить продавцу', closeDetails: 'Закрыть', noDescription: 'Описание не указано.', myOrders: 'Мои заказы', orderStatus: 'Статус', orderCancel: 'Отменить заказ', orderConfirm: 'Подтвердить заказ', orderReady: 'Готов', orderDelivering: 'В доставке', orderComplete: 'Завершить', orderCancelled: 'Отменён', orderPending: 'Ожидает', orderConfirmed: 'Подтверждён', orderPickup: 'Самовывоз', orderDelivery: 'Доставка', noOrders: 'Заказов пока нет.', orderUpdated: 'Статус заказа обновлён.', orderNow: 'Оформить заказ', orderQty: 'Количество', pickup: 'Самовывоз', deliveryOrder: 'Доставка', deliveryAddress: 'Адрес доставки', orderSuccess: 'Заказ успешно создан. Продавец свяжется с вами.', orderFailed: 'Не удалось создать заказ.', reviewTitle: 'Оценить заказ', reviewRating: 'Оценка', reviewComment: 'Ваш отзыв (необязательно)', reviewSubmit: 'Отправить отзыв', reviewSent: 'Ваш отзыв сохранён. Спасибо!', reviewAlready: 'Вы уже оценили этот заказ.', reviewNeedComplete: 'Оценить можно только завершённый заказ.', ratingLabel: 'Рейтинг', reviewsCount: 'отзывов', noReviews: 'Пока нет оценок.'
   }
 }
 
@@ -165,6 +188,11 @@ export default function App() {
   const [openRequests, setOpenRequests] = useState<PartRequest[]>([])
   const [myOffers, setMyOffers] = useState<PartOffer[]>([])
   const [offerDrafts, setOfferDrafts] = useState<Record<string, { price: string; condition: string; description: string; delivery: boolean; warranty: string }>>({})
+  const [myOrders, setMyOrders] = useState<OrderRow[]>([])
+  const [ordersLoading, setOrdersLoading] = useState(false)
+  const [reviewDrafts, setReviewDrafts] = useState<Record<string, { rating: number; comment: string }>>({})
+  const [reviewedOrderIds, setReviewedOrderIds] = useState<string[]>([])
+  const [businessRatings, setBusinessRatings] = useState<Record<string, { average: number; count: number }>>({})
   const [notifications, setNotifications] = useState<any[]>([])
   const [showNotifications, setShowNotifications] = useState(false)
 
@@ -174,6 +202,20 @@ export default function App() {
   const [maxPrice, setMaxPrice] = useState('')
   const [searchResults, setSearchResults] = useState<Product[]>([])
   const [searched, setSearched] = useState(false)
+  const [vehicleBrands, setVehicleBrands] = useState<CatalogRow[]>([])
+  const [vehicleModels, setVehicleModels] = useState<CatalogRow[]>([])
+  const [partCategories, setPartCategories] = useState<CatalogRow[]>([])
+  const [searchBrandId, setSearchBrandId] = useState('')
+  const [searchModelId, setSearchModelId] = useState('')
+  const [searchYear, setSearchYear] = useState('')
+  const [searchCategoryId, setSearchCategoryId] = useState('')
+  const [searchSubcategoryId, setSearchSubcategoryId] = useState('')
+  const [productCategoryId, setProductCategoryId] = useState('')
+  const [productSubcategoryId, setProductSubcategoryId] = useState('')
+  const [productBrandId, setProductBrandId] = useState('')
+  const [productModelId, setProductModelId] = useState('')
+  const [productYearFrom, setProductYearFrom] = useState('')
+  const [productYearTo, setProductYearTo] = useState('')
   const [selectedProduct, setSelectedProduct] = useState<any | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [orderQuantity, setOrderQuantity] = useState('1')
@@ -200,12 +242,60 @@ export default function App() {
   const [requestBudget, setRequestBudget] = useState('')
 
   const t = text[lang]
+  useEffect(() => { if (business?.id) void loadBusinessRatings([business.id]) }, [business?.id, loadBusinessRatings])
   useEffect(() => { localStorage.setItem('tetik-lang', lang); document.documentElement.lang = lang }, [lang])
   useEffect(() => {
     const urls = productImages.map(file => URL.createObjectURL(file))
     setProductImagePreviews(urls)
     return () => urls.forEach(url => URL.revokeObjectURL(url))
   }, [productImages])
+
+  const loadCatalog = useCallback(async () => {
+    if (!supabase) return
+    const [brandsResult, modelsResult, categoriesResult] = await Promise.all([
+      supabase.from('vehicle_brands').select('*').eq('is_active', true),
+      supabase.from('vehicle_models').select('*'),
+      supabase.from('part_categories').select('*').eq('is_active', true)
+    ])
+    if (brandsResult.error) throw brandsResult.error
+    if (modelsResult.error) throw modelsResult.error
+    if (categoriesResult.error) throw categoriesResult.error
+    const sortRows = (rows: any[]) => [...rows].sort((a, b) => String(a.name_ru || a.name_ky || a.name || '').localeCompare(String(b.name_ru || b.name_ky || b.name || ''), 'ru'))
+    setVehicleBrands(sortRows((brandsResult.data || []) as CatalogRow[]))
+    setVehicleModels(sortRows((modelsResult.data || []) as CatalogRow[]))
+    setPartCategories(sortRows((categoriesResult.data || []) as CatalogRow[]))
+  }, [])
+
+  useEffect(() => { void loadCatalog().catch(e => { console.error('Catalog load failed:', e); setError((e as Error).message || t.error) }) }, [loadCatalog])
+
+  const mainCategories = useMemo(() => partCategories.filter(c => !c.parent_id), [partCategories])
+  const searchSubcategories = useMemo(() => partCategories.filter(c => c.parent_id === searchCategoryId), [partCategories, searchCategoryId])
+  const productSubcategories = useMemo(() => partCategories.filter(c => c.parent_id === productCategoryId), [partCategories, productCategoryId])
+  const searchModels = useMemo(() => vehicleModels.filter(m => !searchBrandId || m.brand_id === searchBrandId), [vehicleModels, searchBrandId])
+  const productModels = useMemo(() => vehicleModels.filter(m => !productBrandId || m.brand_id === productBrandId), [vehicleModels, productBrandId])
+
+  const loadBusinessRatings = useCallback(async (businessIds: string[]) => {
+    if (!supabase) return
+    const ids = [...new Set(businessIds.filter(Boolean))]
+    if (!ids.length) return
+    try {
+      const { data, error: ratingError } = await supabase.rpc('get_business_rating_summary', { p_business_ids: ids })
+      if (ratingError) throw ratingError
+      const next: Record<string, { average: number; count: number }> = {}
+      for (const row of data || []) {
+        next[row.business_id] = { average: Number(row.average_rating || 0), count: Number(row.review_count || 0) }
+      }
+      setBusinessRatings(prev => ({ ...prev, ...next }))
+    } catch (e) {
+      console.error('Business ratings load failed:', e)
+    }
+  }, [])
+
+  const ratingText = (businessId?: string | null) => {
+    const rating = businessId ? businessRatings[businessId] : undefined
+    if (!rating || rating.count === 0) return t.noReviews
+    return `★ ${rating.average.toFixed(1)} · ${rating.count} ${t.reviewsCount}`
+  }
 
   const loadLatestProducts = useCallback(async () => {
     if (!supabase) return
@@ -217,12 +307,14 @@ export default function App() {
         p_limit: 8, p_offset: 0
       })
       if (rpcError) throw rpcError
-      setLatestProducts(await attachProductPhotos(data || []) as Product[])
+      const rows = await attachProductPhotos(data || []) as Product[]
+      setLatestProducts(rows)
+      await loadBusinessRatings(rows.map((row: any) => row.business_id))
     } catch (e) {
       console.error('Latest products load failed:', e)
       setLatestProducts([])
     }
-  }, [])
+  }, [loadBusinessRatings])
 
   useEffect(() => { void loadLatestProducts() }, [loadLatestProducts])
 
@@ -395,7 +487,7 @@ export default function App() {
       setError(t.shopFirst)
       return
     }
-    if (!productTitle.trim() || !productPrice || Number(productPrice) <= 0 || Number(productQuantity) < 1) {
+    if (!productTitle.trim() || !productCategoryId || !productPrice || Number(productPrice) <= 0 || Number(productQuantity) < 1) {
       setError(t.required)
       return
     }
@@ -403,6 +495,7 @@ export default function App() {
     try {
       const payload = {
         business_id: business.id,
+        category_id: productSubcategoryId || productCategoryId || null,
         title: productTitle.trim(),
         description: productDescription.trim() || null,
         oem_number: productOem.trim() || null,
@@ -424,6 +517,22 @@ export default function App() {
         if (result.error) throw result.error
         productId = result.data.id
       }
+      if (productId && productModelId) {
+        const compatibilityPayload = {
+          product_id: productId,
+          model_id: productModelId,
+          year_from: productYearFrom ? Number(productYearFrom) : null,
+          year_to: productYearTo ? Number(productYearTo) : null
+        }
+        const { data: existingCompatibility, error: compatibilityLookupError } = await supabase
+          .from('product_compatibility').select('id').eq('product_id', productId).eq('model_id', productModelId).maybeSingle()
+        if (compatibilityLookupError) throw compatibilityLookupError
+        const compatibilityResult = existingCompatibility
+          ? await supabase.from('product_compatibility').update({ year_from: compatibilityPayload.year_from, year_to: compatibilityPayload.year_to }).eq('id', existingCompatibility.id)
+          : await supabase.from('product_compatibility').insert(compatibilityPayload)
+        if (compatibilityResult.error) throw compatibilityResult.error
+      }
+      if (productImages.length) {
       if (productImages.length) {
         if (!productId) throw new Error(lang === 'ky' ? 'Тетиктин ID номери алынган жок.' : 'Не удалось получить ID товара.')
         const imageRows: { product_id: string; image_url: string; sort_order: number }[] = []
@@ -448,6 +557,12 @@ export default function App() {
       setProductOem('')
       setProductPrice('')
       setProductQuantity('1')
+      setProductCategoryId('')
+      setProductSubcategoryId('')
+      setProductBrandId('')
+      setProductModelId('')
+      setProductYearFrom('')
+      setProductYearTo('')
       setProductImages([])
       await loadData()
       await loadLatestProducts()
@@ -507,10 +622,10 @@ export default function App() {
     setBusy(true)
     try {
       const { data, error: rpcError } = await supabase.rpc('search_products', {
-        p_brand_id: null,
-        p_model_id: null,
-        p_vehicle_year: null,
-        p_category_id: null,
+        p_brand_id: searchBrandId || null,
+        p_model_id: searchModelId || null,
+        p_vehicle_year: searchYear ? Number(searchYear) : null,
+        p_category_id: searchSubcategoryId || searchCategoryId || null,
         p_query: query.trim() || null,
         p_condition: condition || null,
         p_min_price: minPrice ? Number(minPrice) : null,
@@ -520,7 +635,9 @@ export default function App() {
         p_offset: 0
       })
       if (rpcError) throw rpcError
-      setSearchResults(await attachProductPhotos(data || []) as Product[])
+      const rows = await attachProductPhotos(data || []) as Product[]
+      setSearchResults(rows)
+      await loadBusinessRatings(rows.map((row: any) => row.business_id))
     } catch (e) {
       setError((e as Error).message || t.error)
       setSearchResults([])
@@ -611,6 +728,87 @@ export default function App() {
     } catch (e) { setError((e as Error).message || t.error) } finally { setBusy(false) }
   }
 
+  const loadMyOrders = useCallback(async () => {
+    if (!supabase || !profile) { setMyOrders([]); return }
+    setOrdersLoading(true)
+    try {
+      let request = supabase.from('orders')
+        .select('id,customer_id,business_id,product_id,offer_id,quantity,unit_price,delivery_method,delivery_address,customer_phone,status,created_at,product:products(title),business:businesses(name)')
+        .order('created_at', { ascending: false })
+        .limit(100)
+      if (mode === 'customer') request = request.eq('customer_id', profile.id)
+      else if (business?.id) request = request.eq('business_id', business.id)
+      else { setMyOrders([]); return }
+      const { data, error: ordersError } = await request
+      if (ordersError) throw ordersError
+      setMyOrders((data || []) as unknown as OrderRow[])
+      if (mode === 'customer' && data?.length) {
+        const ids = (data as any[]).map(row => row.id)
+        const { data: reviewsData, error: reviewsError } = await supabase
+          .from('reviews').select('order_id').in('order_id', ids).eq('customer_id', profile.id)
+        if (reviewsError) throw reviewsError
+        setReviewedOrderIds((reviewsData || []).map((row: any) => row.order_id))
+      } else {
+        setReviewedOrderIds([])
+      }
+    } catch (e) {
+      setError((e as Error).message || t.error)
+    } finally {
+      setOrdersLoading(false)
+    }
+  }, [profile, mode, business, lang])
+
+  useEffect(() => {
+    if (tab === 'offers' && profile) void loadMyOrders()
+  }, [tab, profile, mode, business, loadMyOrders])
+
+  const changeOrderStatus = async (order: OrderRow, nextStatus: string) => {
+    if (!supabase || !profile || busy) return
+    const confirmText = nextStatus === 'cancelled'
+      ? (lang === 'ky' ? 'Заказды жокко чыгарасызбы?' : 'Отменить этот заказ?')
+      : (lang === 'ky' ? 'Заказдын статусун өзгөртөбүзбү?' : 'Изменить статус заказа?')
+    if (!window.confirm(confirmText)) return
+    setBusy(true); setError(''); setNotice('')
+    try {
+      const { error: rpcError } = await supabase.rpc('update_order_status', {
+        p_order_id: order.id,
+        p_new_status: nextStatus
+      })
+      if (rpcError) throw rpcError
+      setNotice(t.orderUpdated)
+      await loadMyOrders()
+      await loadLatestProducts()
+    } catch (e) {
+      setError((e as Error).message || t.error)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const submitOrderReview = async (order: OrderRow) => {
+    if (!supabase || !profile || busy) return
+    if (order.status !== 'completed') { setError(t.reviewNeedComplete); return }
+    if (reviewedOrderIds.includes(order.id)) { setError(t.reviewAlready); return }
+    const draft = reviewDrafts[order.id] || { rating: 5, comment: '' }
+    if (!Number.isInteger(draft.rating) || draft.rating < 1 || draft.rating > 5) { setError(t.required); return }
+    setBusy(true); setError(''); setNotice('')
+    try {
+      const { error: rpcError } = await supabase.rpc('submit_business_review', {
+        p_order_id: order.id,
+        p_rating: draft.rating,
+        p_comment: draft.comment.trim() || null
+      })
+      if (rpcError) {
+        const message = rpcError.message || ''
+        if (/duplicate|unique|already|уже/i.test(message)) throw new Error(t.reviewAlready)
+        throw rpcError
+      }
+      setReviewedOrderIds(prev => [...prev, order.id])
+      setNotice(t.reviewSent)
+    } catch (e) { setError((e as Error).message || t.error) }
+    finally { setBusy(false) }
+  }
+
   const loadNotifications = async () => {
     if (!supabase || !profile) { setError(t.loginRequired); setTab('profile'); return }
     setShowNotifications(true)
@@ -676,6 +874,7 @@ export default function App() {
         .order('sort_order', { ascending: true })
       if (photosError) console.warn('Product detail photos load failed:', photosError)
       setSelectedProduct({ ...data, photos: (photos || []).map((x: any) => x.image_url).filter(Boolean) })
+      await loadBusinessRatings([data.business_id])
     } catch (e: any) {
       setError(e?.message || t.error)
       setSelectedProduct(null)
@@ -778,7 +977,7 @@ export default function App() {
             </section>
             <section className="section">
               <div className="heading"><div><span className="kicker">CATALOG</span><h2>{t.categories}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div>
-              <div className="cats">{categories.map(c => <button className="cat" key={c.ky} onClick={() => { setQuery(lang === 'ky' ? c.ky : c.ru); setTab('search') }}><span><Wrench size={21} /></span><b>{lang === 'ky' ? c.ky : c.ru}</b><ChevronRight size={15} /></button>)}</div>
+              <div className="cats">{mainCategories.map(c => <button className="cat" key={c.id} onClick={() => { setSearchCategoryId(c.id); setSearchSubcategoryId(''); setTab('search') }}><span><Wrench size={21} /></span><b>{catalogLabel(c, lang)}</b><ChevronRight size={15} /></button>)}</div>
             </section>
             <section className="request"><span className="kicker">SMART REQUEST</span><h2>{t.requestTitle}</h2><p>{t.requestSub}</p><button onClick={openRequest}>{t.request}<ArrowRight size={16} /></button></section>
             <section className="section"><div className="heading"><div><span className="kicker">FRESH PARTS</span><h2>{t.latest}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div>
@@ -788,6 +987,7 @@ export default function App() {
                 <h3>{p.product_title || p.title}</h3>
                 {(p.product_oem || p.oem_number) && <small>OEM: {p.product_oem || p.oem_number}</small>}
                 <p>{p.business_name || ''}{p.business_address ? ` · ${p.business_address}` : ''}</p>
+                <small className="business-rating">{ratingText(p.business_id)}</small>
                 {p.business_phone && <a className="product-call" href={`tel:${p.business_phone}`} onClick={e => e.stopPropagation()}>{p.business_phone}</a>}
                 <span className="detail-hint">{t.details} <ChevronRight size={14}/></span>
               </article>) : <div className="empty"><Package size={30} /><b>{t.noProducts}</b></div>}
@@ -801,6 +1001,25 @@ export default function App() {
             <div className="search-panel">
               <label className="field-label">{t.searchPlaceholder}</label>
               <input className="full-input" value={query} onChange={e => setQuery(e.target.value)} placeholder={t.searchPlaceholder} />
+              <div className="panel-divider" />
+              <label className="field-label">{t.brand}</label>
+              <select className="full-input" value={searchBrandId} onChange={e => { setSearchBrandId(e.target.value); setSearchModelId('') }}>
+                <option value="">{t.all} {t.brand.toLowerCase()}</option>
+                {vehicleBrands.map(row => <option key={row.id} value={row.id}>{catalogLabel(row, lang)}</option>)}
+              </select>
+              <label className="field-label form-gap">{t.model}</label>
+              <select className="full-input" value={searchModelId} onChange={e => setSearchModelId(e.target.value)}>
+                <option value="">{t.all} {t.model.toLowerCase()}</option>
+                {searchModels.map(row => <option key={row.id} value={row.id}>{catalogLabel(row, lang)}</option>)}
+              </select>
+              <label className="field-label form-gap">{lang === 'ky' ? 'Чыгарылган жылы' : 'Год выпуска'}</label>
+              <input className="full-input" inputMode="numeric" value={searchYear} onChange={e => setSearchYear(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))} placeholder="2018" />
+              <label className="field-label form-gap">{t.categories}</label>
+              <select className="full-input" value={searchCategoryId} onChange={e => { setSearchCategoryId(e.target.value); setSearchSubcategoryId('') }}>
+                <option value="">{t.all}</option>
+                {mainCategories.map(row => <option key={row.id} value={row.id}>{catalogLabel(row, lang)}</option>)}
+              </select>
+              {searchSubcategories.length > 0 && <select className="full-input form-gap" value={searchSubcategoryId} onChange={e => setSearchSubcategoryId(e.target.value)}><option value="">{lang === 'ky' ? 'Бардык подкатегориялар' : 'Все подкатегории'}</option>{searchSubcategories.map(row => <option key={row.id} value={row.id}>{catalogLabel(row, lang)}</option>)}</select>}
               <div className="panel-divider" />
               <label className="field-label">{t.condition}</label>
               <div className="choice-row">
@@ -822,6 +1041,7 @@ export default function App() {
               <h3>{p.product_title || p.title}</h3>
               {(p.product_oem || p.oem_number) && <small>OEM: {p.product_oem || p.oem_number}</small>}
               <p>{p.business_name || ''} {p.business_address ? `· ${p.business_address}` : ''}</p>
+              <small className="business-rating">{ratingText(p.business_id)}</small>
               <span className="detail-hint">{t.details} <ChevronRight size={14}/></span>
             </article>)}
             {searched && !busy && !searchResults.length && !error && <div className="empty"><Package size={28} /><b>{t.noResults}</b></div>}
@@ -848,6 +1068,13 @@ export default function App() {
                 <h2>{editingProductId ? (lang === 'ky' ? 'Жарыяны оңдоо' : 'Изменить объявление') : t.addTitle}</h2>
                 <input className="full-input" value={productTitle} onChange={e => setProductTitle(e.target.value)} placeholder={t.productTitle} />
                 <input className="full-input form-gap" value={productOem} onChange={e => setProductOem(e.target.value)} placeholder={t.oem} />
+                <label className="field-label form-gap">{t.categories}</label>
+                <select className="full-input" value={productCategoryId} onChange={e => { setProductCategoryId(e.target.value); setProductSubcategoryId('') }}><option value="">{lang === 'ky' ? 'Категорияны тандаңыз' : 'Выберите категорию'}</option>{mainCategories.map(row => <option key={row.id} value={row.id}>{catalogLabel(row, lang)}</option>)}</select>
+                {productSubcategories.length > 0 && <select className="full-input form-gap" value={productSubcategoryId} onChange={e => setProductSubcategoryId(e.target.value)}><option value="">{lang === 'ky' ? 'Подкатегорияны тандаңыз' : 'Выберите подкатегорию'}</option>{productSubcategories.map(row => <option key={row.id} value={row.id}>{catalogLabel(row, lang)}</option>)}</select>}
+                <label className="field-label form-gap">{lang === 'ky' ? 'Кайсы унаага туура келет?' : 'Для какого автомобиля подходит?'}</label>
+                <select className="full-input" value={productBrandId} onChange={e => { setProductBrandId(e.target.value); setProductModelId('') }}><option value="">{lang === 'ky' ? 'Марка (милдеттүү эмес)' : 'Марка (необязательно)'}</option>{vehicleBrands.map(row => <option key={row.id} value={row.id}>{catalogLabel(row, lang)}</option>)}</select>
+                <select className="full-input form-gap" value={productModelId} onChange={e => setProductModelId(e.target.value)}><option value="">{lang === 'ky' ? 'Модель (милдеттүү эмес)' : 'Модель (необязательно)'}</option>{productModels.map(row => <option key={row.id} value={row.id}>{catalogLabel(row, lang)}</option>)}</select>
+                <div className="form-grid two form-gap"><input className="full-input" inputMode="numeric" value={productYearFrom} onChange={e => setProductYearFrom(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))} placeholder={lang === 'ky' ? 'Жылдан' : 'Год от'} /><input className="full-input" inputMode="numeric" value={productYearTo} onChange={e => setProductYearTo(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))} placeholder={lang === 'ky' ? 'Жылга чейин' : 'Год до'} /></div>
                 <textarea className="full-input form-gap" rows={3} value={productDescription} onChange={e => setProductDescription(e.target.value)} placeholder={t.productDesc} />
                 <div className="photo-upload form-gap">
                   <label className="field-label" htmlFor="product-photo-input"><ImagePlus size={16} /> {t.uploadPhotos}</label>
@@ -929,7 +1156,7 @@ export default function App() {
             <button className="link" onClick={() => setTab('profile')}><ArrowLeft size={15} />{t.back}</button>
             <div className="profile-title"><span className="kicker">SELLER CABINET</span><h1>{t.shop}</h1></div>
             {!business && <div className="profile-card"><Store size={28} /><p>{t.noShop}</p><button className="primary" onClick={() => { setMode('seller'); setTab('add') }}>{t.openShop}</button></div>}
-            {business && <div className="profile-card"><div className="profile-avatar"><Store size={30} /></div><h2>{business.name}</h2><div className="profile-line"><span>{t.shopStatus}</span><b>{business.status === 'approved' ? t.approved : business.status === 'rejected' ? t.rejected : t.pending}</b></div><div className="profile-line"><span>{t.phone}</span><b>{business.phone || '—'}</b></div><div className="profile-line"><span>{t.address}</span><b>{business.address || '—'}</b></div><h3>{t.myProducts} ({visibleProducts.length})</h3>{visibleProducts.map(p => <div className="product-result" key={p.id}><div className="result-top"><span>{p.condition === 'new' ? t.new : t.used}</span><b>{Number(p.price).toLocaleString()} сом</b></div><h3>{p.title}</h3>{p.oem_number && <small>OEM: {p.oem_number}</small>}<div className="product-actions"><button onClick={() => startEditProduct(p)}>{lang === 'ky' ? 'Оңдоо' : 'Изменить'}</button><button className="danger-action" disabled={busy} onClick={() => void deleteProduct(p.id)}>{lang === 'ky' ? 'Өчүрүү' : 'Удалить'}</button></div></div>)}{business.status === 'approved' && <button className="primary form-gap" onClick={() => { setMode('seller'); setTab('add') }}><Plus size={17} />{t.addTitle}</button>}</div>}
+            {business && <div className="profile-card"><div className="profile-avatar"><Store size={30} /></div><h2>{business.name}</h2><div className="business-rating shop-rating">{ratingText(business.id)}</div><div className="profile-line"><span>{t.shopStatus}</span><b>{business.status === 'approved' ? t.approved : business.status === 'rejected' ? t.rejected : t.pending}</b></div><div className="profile-line"><span>{t.phone}</span><b>{business.phone || '—'}</b></div><div className="profile-line"><span>{t.address}</span><b>{business.address || '—'}</b></div><h3>{t.myProducts} ({visibleProducts.length})</h3>{visibleProducts.map(p => <div className="product-result" key={p.id}><div className="result-top"><span>{p.condition === 'new' ? t.new : t.used}</span><b>{Number(p.price).toLocaleString()} сом</b></div><h3>{p.title}</h3>{p.oem_number && <small>OEM: {p.oem_number}</small>}<div className="product-actions"><button onClick={() => startEditProduct(p)}>{lang === 'ky' ? 'Оңдоо' : 'Изменить'}</button><button className="danger-action" disabled={busy} onClick={() => void deleteProduct(p.id)}>{lang === 'ky' ? 'Өчүрүү' : 'Удалить'}</button></div></div>)}{business.status === 'approved' && <button className="primary form-gap" onClick={() => { setMode('seller'); setTab('add') }}><Plus size={17} />{t.addTitle}</button>}</div>}
           </section>
         )}
 
@@ -937,6 +1164,44 @@ export default function App() {
           <section className="offers-page">
             <div className="profile-title"><span className="kicker">CUSTOMER & SELLER</span><h1>{t.offers}</h1></div>
             {!profile && <div className="profile-card"><p>{t.loginRequired}</p><button className="primary" onClick={() => setTab('profile')}>{t.signIn}</button></div>}
+            {profile && <div className="profile-card orders-panel">
+              <div className="offers-heading"><div><h2>{t.myOrders}</h2><p>{mode === 'seller' ? (lang === 'ky' ? 'Дүкөнүңүзгө түшкөн заказдар.' : 'Заказы вашего магазина.') : (lang === 'ky' ? 'Сатып алган тетиктериңиздин абалы.' : 'Статусы заказанных запчастей.')}</p></div><button className="admin-refresh" disabled={ordersLoading} onClick={() => void loadMyOrders()}><RefreshCw size={14}/>{t.refresh}</button></div>
+              {ordersLoading && <p className="request-meta">{t.loading}</p>}
+              {!ordersLoading && !myOrders.length && <div className="admin-empty">{t.noOrders}</div>}
+              {myOrders.map(order => {
+                const statusLabels: Record<string, string> = { pending: t.orderPending, confirmed: t.orderConfirmed, ready: t.orderReady, delivering: t.orderDelivering, completed: t.orderComplete, cancelled: t.orderCancelled }
+                return <article className="request-card order-card" key={order.id}>
+                  <div className="request-card-top"><h3>{order.product?.title || (lang === 'ky' ? 'Тетик' : 'Запчасть')}</h3><span className={`admin-status ${order.status === 'completed' ? 'status-approved' : order.status === 'cancelled' ? 'status-rejected' : ''}`}>{statusLabels[order.status] || order.status}</span></div>
+                  <div className="request-meta">№ {order.id.slice(0, 8)} · {new Date(order.created_at).toLocaleDateString(lang === 'ky' ? 'ky-KG' : 'ru-RU')}</div>
+                  <div className="request-meta">{t.quantity}: {order.quantity} · {t.productPrice}: {(Number(order.unit_price) * Number(order.quantity)).toLocaleString()} сом</div>
+                  <div className="request-meta">{order.delivery_method === 'delivery' ? t.orderDelivery : t.orderPickup}{order.delivery_address ? ` · ${order.delivery_address}` : ''}</div>
+                  {mode === 'customer' && order.business?.name && <div className="request-meta">{t.seller}: {order.business.name}</div>}
+                  <div className="order-actions">
+                    {mode === 'customer' && order.status === 'pending' && <button className="secondary" disabled={busy} onClick={() => void changeOrderStatus(order, 'cancelled')}>{t.orderCancel}</button>}
+                    {mode === 'seller' && order.status === 'pending' && <><button className="primary" disabled={busy} onClick={() => void changeOrderStatus(order, 'confirmed')}>{t.orderConfirm}</button><button className="secondary" disabled={busy} onClick={() => void changeOrderStatus(order, 'cancelled')}>{t.orderCancel}</button></>}
+                    {mode === 'seller' && order.status === 'confirmed' && <><button className="primary" disabled={busy} onClick={() => void changeOrderStatus(order, 'ready')}>{t.orderReady}</button><button className="secondary" disabled={busy} onClick={() => void changeOrderStatus(order, 'cancelled')}>{t.orderCancel}</button></>}
+                    {mode === 'seller' && order.status === 'ready' && <><button className="primary" disabled={busy} onClick={() => void changeOrderStatus(order, 'delivering')}>{t.orderDelivering}</button><button className="primary" disabled={busy} onClick={() => void changeOrderStatus(order, 'completed')}>{t.orderComplete}</button></>}
+                    {mode === 'seller' && order.status === 'delivering' && <button className="primary" disabled={busy} onClick={() => void changeOrderStatus(order, 'completed')}>{t.orderComplete}</button>}
+                  </div>
+                  {mode === 'customer' && order.status === 'completed' && (
+                    <div className="order-review">
+                      {reviewedOrderIds.includes(order.id) ? <p className="review-done">{t.reviewSent}</p> : <>
+                        <h4>{t.reviewTitle}</h4>
+                        <label>{t.reviewRating}
+                          <select className="full-input" value={reviewDrafts[order.id]?.rating ?? 5} onChange={e => setReviewDrafts(prev => ({ ...prev, [order.id]: { rating: Number(e.target.value), comment: prev[order.id]?.comment || '' } }))}>
+                            <option value={5}>5 ★</option><option value={4}>4 ★</option><option value={3}>3 ★</option><option value={2}>2 ★</option><option value={1}>1 ★</option>
+                          </select>
+                        </label>
+                        <label>{t.reviewComment}
+                          <textarea className="full-input" rows={3} maxLength={1000} value={reviewDrafts[order.id]?.comment || ''} onChange={e => setReviewDrafts(prev => ({ ...prev, [order.id]: { rating: prev[order.id]?.rating ?? 5, comment: e.target.value } }))} />
+                        </label>
+                        <button className="primary" disabled={busy} onClick={() => void submitOrderReview(order)}>{busy ? t.loading : t.reviewSubmit}</button>
+                      </>}
+                    </div>
+                  )}
+                </article>
+              })}
+            </div>}
             {profile && mode === 'customer' && <div className="profile-card">
               <div className="offers-heading"><div><h2>{t.myRequests}</h2><p>{lang === 'ky' ? 'Суроо-талаптарыңызга келген дүкөндөрдүн сунуштары.' : 'Предложения магазинов по вашим запросам.'}</p></div><button className="offers-add" onClick={openRequest}><Plus size={16}/>{t.request}</button></div>
               <button className="admin-refresh" disabled={busy} onClick={() => void loadOffersData()}><RefreshCw size={14}/> {t.refresh}</button>
@@ -1009,7 +1274,7 @@ export default function App() {
               <button className="primary" disabled={orderBusy} onClick={() => void submitProductOrder()}>{orderBusy ? t.loading : t.orderNow}</button>
             </div>}
             {!profile && <p className="product-order-login">{t.loginRequired}</p>}
-            <div className="product-detail-seller"><b>{t.sellerInfo}: {selectedProduct.business?.name || selectedProduct.business_name || '—'}</b><p>{selectedProduct.business?.address || selectedProduct.business_address || '—'}</p>
+            <div className="product-detail-seller"><b>{t.sellerInfo}: {selectedProduct.business?.name || selectedProduct.business_name || '—'}</b><div className="business-rating">{ratingText(selectedProduct.business_id || selectedProduct.business?.id)}</div><p>{selectedProduct.business?.address || selectedProduct.business_address || '—'}</p>
               {(selectedProduct.business?.phone || selectedProduct.business_phone) && <a className="primary product-detail-call" href={`tel:${selectedProduct.business?.phone || selectedProduct.business_phone}`}><Phone size={17}/>{t.callSeller}: {selectedProduct.business?.phone || selectedProduct.business_phone}</a>}
             </div>
           </>}
