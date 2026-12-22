@@ -5,7 +5,8 @@ TETIK.CAR — жаңыртылган толук фронтенд топтому 
 - src/index.css — мобилдик интерфейс стилдери;
 - src/lib/supabase.ts — Supabase клиент;
 - index.html, src/main.tsx, tsconfig.json, package.json;
-- supabase/migrations/20261223_offers_notifications.sql — сунуш/суроо-талап боюнча билдирүүлөр жана билдирүүлөрдү окуу RLS саясаттары.
+- supabase/migrations/20261223_offers_notifications.sql — билдирүүлөр жана алардын RLS саясаттары;
+- supabase/migrations/20261223_product_images_storage.sql — тетик сүрөттөрү үчүн Storage bucket жана коопсуз жүктөө саясаттары.
 
 Жасалган өзгөртүүлөр:
 1. Кыргызча/орусча тандоо localStorage'да сакталат, баракты кайра ачканда тандалган тил калат.
@@ -22,6 +23,8 @@ TETIK.CAR — жаңыртылган толук фронтенд топтому 
 2. supabase/migrations/20261223_offers_notifications.sql файлын Supabase SQL Editor'до бир жолу иштетиңиз.
 3. Cloudflare Pages build command: npm run build; output directory: dist.
 4. Environment variables: VITE_SUPABASE_URL жана VITE_SUPABASE_ANON_KEY.
+
+Сүрөт жүктөө: Supabase SQL Editor ичинде `20261223_product_images_storage.sql` файлын бир жолу иштетиңиз. Андан кийин сатуучу жарыя формасынан JPG/PNG/WEBP форматындагы 5 сүрөткө чейин (ар бири 5 МБга чейин) тандай алат.
 
 Маанилүү чектөөлөр:
 - Бул версия учурдагы берилген схемага (requests, offers, businesses, business_members, notifications) таянат.
