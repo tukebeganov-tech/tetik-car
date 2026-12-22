@@ -24,7 +24,8 @@ type Business = {
   address: string | null
   status: string
 }
-type AdminBusiness = Business & { created_at?: string | null; created_by?: string | null }\ntype Product = {
+type AdminBusiness = Business & { created_at?: string | null; created_by?: string | null }
+type Product = {
   id: string
   title: string
   description: string | null
@@ -111,7 +112,8 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('home')
   const [profile, setProfile] = useState<Profile | null>(null)
   const [business, setBusiness] = useState<Business | null>(null)
-  const [products, setProducts] = useState<Product[]>([])\n  const [adminBusinesses, setAdminBusinesses] = useState<AdminBusiness[]>([])
+  const [products, setProducts] = useState<Product[]>([])
+  const [adminBusinesses, setAdminBusinesses] = useState<AdminBusiness[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
