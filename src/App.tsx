@@ -76,7 +76,7 @@ const text = {
     requestPart: 'Керектүү тетик', requestDesc: 'Кошумча маалымат', budget: 'Бюджет (сом)',
     sendRequest: 'Суроо-талап жөнөтүү', requestSent: 'Суроо-талап жөнөтүлдү.', myRequests: 'Менин суроо-талаптарым',
     delivery: 'Жеткирүү бар', logoutConfirm: 'Аккаунттан чыгасызбы?', roleAdmin: 'Администратор',
-    noBusinessYet: 'Дүкөн маалыматтары табылган жок.', open: 'Ачуу', back: 'Артка', admin: 'Админ', adminTitle: 'Администратор панели', pendingShops: 'Текшерүүнү күтүп жаткан дүкөндөр', approve: 'Жактыруу', reject: 'Четке кагуу', noPending: 'Жаңы өтүнмөлөр жок.', allShops: 'Баары', approvedShops: 'Жактырылган', rejectedShops: 'Четке кагылган', searchShops: 'Дүкөн же телефон издөө', approvedNotice: 'Дүкөн жактырылды.', rejectedNotice: 'Дүкөн четке кагылды.', openRequests: 'Ачык суроо-талаптар', sendOffer: 'Сунуш жөнөтүү', offerPrice: 'Сунуш баасы (сом)', offerCondition: 'Тетиктин абалы', offerDescription: 'Сунуш жөнүндө маалымат', offerDelivery: 'Жеткирүү бар', offerWarranty: 'Кепилдик (күн)', offerSent: 'Сунуш ийгиликтүү жөнөтүлдү.', noRequests: 'Азырынча суроо-талап жок.', noMyRequests: 'Сизде азырынча суроо-талап жок.', waitingOffers: 'Сатуучулардын сунушу күтүлүүдө.', offersCount: 'Сунуштар', requestBudget: 'Бюджет', contactSeller: 'Сатуучуга чалуу', refresh: 'Жаңыртуу', notificationTitle: 'Билдирүүлөр', noNotifications: 'Азырынча билдирүү жок.', unread: 'Жаңы', markRead: 'Окулду', adminSubtitle: 'Дүкөндөрдү башкаруу жана өтүнмөлөрдү текшерүү', allShopsCount: 'Бардык дүкөндөр', newApplications: 'жаңы өтүнмө', close: 'Жабуу', offerNoPhone: 'Телефон көрсөтүлгөн эмес.'
+    noBusinessYet: 'Дүкөн маалыматтары табылган жок.', open: 'Ачуу', back: 'Артка', admin: 'Админ', adminTitle: 'Администратор панели', pendingShops: 'Текшерүүнү күтүп жаткан дүкөндөр', approve: 'Жактыруу', reject: 'Четке кагуу', noPending: 'Жаңы өтүнмөлөр жок.', allShops: 'Баары', approvedShops: 'Жактырылган', rejectedShops: 'Четке кагылган', searchShops: 'Дүкөн же телефон издөө', approvedNotice: 'Дүкөн жактырылды.', rejectedNotice: 'Дүкөн четке кагылды.', openRequests: 'Ачык суроо-талаптар', sendOffer: 'Сунуш жөнөтүү', offerPrice: 'Сунуш баасы (сом)', offerCondition: 'Тетиктин абалы', offerDescription: 'Сунуш жөнүндө маалымат', offerDelivery: 'Жеткирүү бар', offerWarranty: 'Кепилдик (күн)', offerSent: 'Сунуш ийгиликтүү жөнөтүлдү.', noRequests: 'Азырынча суроо-талап жок.', noMyRequests: 'Сизде азырынча суроо-талап жок.', waitingOffers: 'Сатуучулардын сунушу күтүлүүдө.', offersCount: 'Сунуштар', requestBudget: 'Бюджет', contactSeller: 'Сатуучуга чалуу', refresh: 'Жаңыртуу', notificationTitle: 'Билдирүүлөр', noNotifications: 'Азырынча билдирүү жок.', unread: 'Жаңы', markRead: 'Окулду', adminSubtitle: 'Дүкөндөрдү башкаруу жана өтүнмөлөрдү текшерүү', allShopsCount: 'Бардык дүкөндөр', newApplications: 'жаңы өтүнмө', close: 'Жабуу', offerNoPhone: 'Телефон көрсөтүлгөн эмес.', details: 'Толук маалымат', partDetails: 'Тетик жөнүндө маалымат', stock: 'Калдык', warranty: 'Кепилдик', sellerInfo: 'Сатуучу', callSeller: 'Сатуучуга чалуу', closeDetails: 'Жабуу', noDescription: 'Сүрөттөмө берилген эмес.'
   },
   ru: {
     home: 'Главная', search: 'Поиск', add: 'Объявить', offers: 'Предложения', profile: 'Профиль',
@@ -103,7 +103,7 @@ const text = {
     requestPart: 'Какая запчасть нужна?', requestDesc: 'Дополнительная информация', budget: 'Бюджет (сом)',
     sendRequest: 'Отправить запрос', requestSent: 'Запрос отправлен.', myRequests: 'Мои запросы',
     delivery: 'Есть доставка', logoutConfirm: 'Выйти из аккаунта?', roleAdmin: 'Администратор',
-    noBusinessYet: 'Данные магазина не найдены.', open: 'Открыть', back: 'Назад', admin: 'Админ', adminTitle: 'Панель администратора', pendingShops: 'Магазины на проверке', approve: 'Одобрить', reject: 'Отклонить', noPending: 'Новых заявок нет.', allShops: 'Все', approvedShops: 'Одобренные', rejectedShops: 'Отклонённые', searchShops: 'Поиск магазина или телефона', approvedNotice: 'Магазин одобрен.', rejectedNotice: 'Магазин отклонён.', openRequests: 'Открытые запросы', sendOffer: 'Отправить предложение', offerPrice: 'Цена предложения (сом)', offerCondition: 'Состояние детали', offerDescription: 'Комментарий к предложению', offerDelivery: 'Есть доставка', offerWarranty: 'Гарантия (дней)', offerSent: 'Предложение успешно отправлено.', noRequests: 'Пока нет запросов.', noMyRequests: 'У вас пока нет запросов.', waitingOffers: 'Ожидаем предложения продавцов.', offersCount: 'Предложений', requestBudget: 'Бюджет', contactSeller: 'Позвонить продавцу', refresh: 'Обновить', notificationTitle: 'Уведомления', noNotifications: 'Пока нет уведомлений.', unread: 'Новое', markRead: 'Прочитано', adminSubtitle: 'Управление магазинами и проверка заявок', allShopsCount: 'Всего магазинов', newApplications: 'новых заявок', close: 'Закрыть', offerNoPhone: 'Телефон не указан.'
+    noBusinessYet: 'Данные магазина не найдены.', open: 'Открыть', back: 'Назад', admin: 'Админ', adminTitle: 'Панель администратора', pendingShops: 'Магазины на проверке', approve: 'Одобрить', reject: 'Отклонить', noPending: 'Новых заявок нет.', allShops: 'Все', approvedShops: 'Одобренные', rejectedShops: 'Отклонённые', searchShops: 'Поиск магазина или телефона', approvedNotice: 'Магазин одобрен.', rejectedNotice: 'Магазин отклонён.', openRequests: 'Открытые запросы', sendOffer: 'Отправить предложение', offerPrice: 'Цена предложения (сом)', offerCondition: 'Состояние детали', offerDescription: 'Комментарий к предложению', offerDelivery: 'Есть доставка', offerWarranty: 'Гарантия (дней)', offerSent: 'Предложение успешно отправлено.', noRequests: 'Пока нет запросов.', noMyRequests: 'У вас пока нет запросов.', waitingOffers: 'Ожидаем предложения продавцов.', offersCount: 'Предложений', requestBudget: 'Бюджет', contactSeller: 'Позвонить продавцу', refresh: 'Обновить', notificationTitle: 'Уведомления', noNotifications: 'Пока нет уведомлений.', unread: 'Новое', markRead: 'Прочитано', adminSubtitle: 'Управление магазинами и проверка заявок', allShopsCount: 'Всего магазинов', newApplications: 'новых заявок', close: 'Закрыть', offerNoPhone: 'Телефон не указан.', details: 'Подробнее', partDetails: 'Информация о запчасти', stock: 'В наличии', warranty: 'Гарантия', sellerInfo: 'Продавец', callSeller: 'Позвонить продавцу', closeDetails: 'Закрыть', noDescription: 'Описание не указано.'
   }
 }
 
@@ -174,6 +174,8 @@ export default function App() {
   const [maxPrice, setMaxPrice] = useState('')
   const [searchResults, setSearchResults] = useState<Product[]>([])
   const [searched, setSearched] = useState(false)
+  const [selectedProduct, setSelectedProduct] = useState<any | null>(null)
+  const [detailLoading, setDetailLoading] = useState(false)
 
   const [shopName, setShopName] = useState('')
   const [shopPhone, setShopPhone] = useState('')
@@ -650,6 +652,34 @@ export default function App() {
     setProducts([])
   }
 
+  const openProductDetails = async (row: any) => {
+    const id = row.product_id || row.id
+    if (!id || !supabase) return
+    setDetailLoading(true)
+    setSelectedProduct({ ...row, id })
+    try {
+      const { data, error: detailError } = await supabase
+        .from('products')
+        .select('id,title,description,condition,quality,price,currency,quantity,oem_number,sku,warranty_days,status,business_id,business:businesses(name,phone,address)')
+        .eq('id', id)
+        .maybeSingle()
+      if (detailError) throw detailError
+      if (!data) throw new Error(lang === 'ky' ? 'Жарыя табылган жок.' : 'Объявление не найдено.')
+      const { data: photos, error: photosError } = await supabase
+        .from('product_images')
+        .select('image_url,sort_order')
+        .eq('product_id', id)
+        .order('sort_order', { ascending: true })
+      if (photosError) console.warn('Product detail photos load failed:', photosError)
+      setSelectedProduct({ ...data, photos: (photos || []).map((x: any) => x.image_url).filter(Boolean) })
+    } catch (e: any) {
+      setError(e?.message || t.error)
+      setSelectedProduct(null)
+    } finally {
+      setDetailLoading(false)
+    }
+  }
+
   const filteredAdminBusinesses = useMemo(() => adminBusinesses.filter(item => {
     const matchesStatus = adminFilter === 'all' || item.status === adminFilter
     const needle = adminSearch.trim().toLowerCase()
@@ -702,13 +732,14 @@ export default function App() {
             </section>
             <section className="request"><span className="kicker">SMART REQUEST</span><h2>{t.requestTitle}</h2><p>{t.requestSub}</p><button onClick={openRequest}>{t.request}<ArrowRight size={16} /></button></section>
             <section className="section"><div className="heading"><div><span className="kicker">FRESH PARTS</span><h2>{t.latest}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div>
-              {latestProducts.length ? latestProducts.map((p: any) => <article className="product-result" key={p.product_id || p.id}>
+              {latestProducts.length ? latestProducts.map((p: any) => <article className="product-result product-result-clickable" key={p.product_id || p.id} onClick={() => void openProductDetails(p)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') void openProductDetails(p) }}>
                 {p.photo_url && <img className="product-photo" src={p.photo_url} alt={p.product_title || p.title || 'Тетик'} loading="lazy" />}
                 <div className="result-top"><span>{p.product_condition === 'new' || p.condition === 'new' ? t.new : t.used}</span><b>{Number(p.product_price ?? p.price ?? 0).toLocaleString()} сом</b></div>
                 <h3>{p.product_title || p.title}</h3>
                 {(p.product_oem || p.oem_number) && <small>OEM: {p.product_oem || p.oem_number}</small>}
                 <p>{p.business_name || ''}{p.business_address ? ` · ${p.business_address}` : ''}</p>
-                {p.business_phone && <a className="product-call" href={`tel:${p.business_phone}`}>{p.business_phone}</a>}
+                {p.business_phone && <a className="product-call" href={`tel:${p.business_phone}`} onClick={e => e.stopPropagation()}>{p.business_phone}</a>}
+                <span className="detail-hint">{t.details} <ChevronRight size={14}/></span>
               </article>) : <div className="empty"><Package size={30} /><b>{t.noProducts}</b></div>}
             </section>
           </>
@@ -735,12 +766,13 @@ export default function App() {
               <button className="primary search-submit" onClick={() => void runSearch()} disabled={busy}>{busy ? t.loading : t.find}<ArrowRight size={18} /></button>
             </div>
             {searched && <h3 className="results-head">{t.results}: {searchResults.length}</h3>}
-            {searchResults.map((p: any) => <article className="product-result" key={p.product_id || p.id}>
+            {searchResults.map((p: any) => <article className="product-result product-result-clickable" key={p.product_id || p.id} onClick={() => void openProductDetails(p)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') void openProductDetails(p) }}>
               {p.photo_url && <img className="product-photo" src={p.photo_url} alt={p.product_title || p.title || 'Тетик'} loading="lazy" />}
               <div className="result-top"><span>{p.product_condition === 'new' || p.condition === 'new' ? t.new : t.used}</span><b>{Number(p.product_price ?? p.price ?? 0).toLocaleString()} сом</b></div>
               <h3>{p.product_title || p.title}</h3>
               {(p.product_oem || p.oem_number) && <small>OEM: {p.product_oem || p.oem_number}</small>}
               <p>{p.business_name || ''} {p.business_address ? `· ${p.business_address}` : ''}</p>
+              <span className="detail-hint">{t.details} <ChevronRight size={14}/></span>
             </article>)}
             {searched && !busy && !searchResults.length && !error && <div className="empty"><Package size={28} /><b>{t.noResults}</b></div>}
           </section>
@@ -907,6 +939,24 @@ export default function App() {
             {!loading && !profile && <div className="profile-card sign-card"><div className="profile-avatar"><CircleUserRound size={34} /></div><h2>{t.signIn}</h2><p>{t.signInHint}</p><button className="primary" disabled={busy} onClick={() => void login()}>{busy ? t.loading : t.signIn}</button></div>}
           </section>
         )}
+        {selectedProduct && <div className="product-detail-backdrop" onClick={() => setSelectedProduct(null)}><section className="product-detail-sheet" onClick={e => e.stopPropagation()}>
+          <div className="product-detail-head"><h2>{t.partDetails}</h2><button className="icon" onClick={() => setSelectedProduct(null)} aria-label={t.closeDetails}><X size={19}/></button></div>
+          {detailLoading && <div className="admin-empty">{t.loading}</div>}
+          {!detailLoading && <>
+            {!!selectedProduct.photos?.length && <div className="product-detail-gallery">{selectedProduct.photos.map((url: string, i: number) => <img key={`${url}-${i}`} src={url} alt={selectedProduct.title || 'Тетик'} />)}</div>}
+            {!selectedProduct.photos?.length && selectedProduct.photo_url && <img className="product-detail-cover" src={selectedProduct.photo_url} alt={selectedProduct.title || 'Тетик'} />}
+            <div className="product-detail-price">{Number(selectedProduct.price ?? selectedProduct.product_price ?? 0).toLocaleString()} {selectedProduct.currency || 'сом'}</div>
+            <h2 className="product-detail-title">{selectedProduct.title || selectedProduct.product_title}</h2>
+            <div className="product-detail-meta">{(selectedProduct.condition || selectedProduct.product_condition) === 'new' ? t.new : t.used} · {t.stock}: {selectedProduct.quantity ?? '—'}</div>
+            {selectedProduct.oem_number && <div className="product-detail-line"><b>OEM</b><span>{selectedProduct.oem_number}</span></div>}
+            {selectedProduct.sku && <div className="product-detail-line"><b>SKU</b><span>{selectedProduct.sku}</span></div>}
+            {selectedProduct.warranty_days != null && <div className="product-detail-line"><b>{t.warranty}</b><span>{selectedProduct.warranty_days} {lang === 'ky' ? 'күн' : 'дней'}</span></div>}
+            <h3>{t.description}</h3><p className="product-detail-description">{selectedProduct.description || t.noDescription}</p>
+            <div className="product-detail-seller"><b>{t.sellerInfo}: {selectedProduct.business?.name || selectedProduct.business_name || '—'}</b><p>{selectedProduct.business?.address || selectedProduct.business_address || '—'}</p>
+              {(selectedProduct.business?.phone || selectedProduct.business_phone) && <a className="primary product-detail-call" href={`tel:${selectedProduct.business?.phone || selectedProduct.business_phone}`}><Phone size={17}/>{t.callSeller}: {selectedProduct.business?.phone || selectedProduct.business_phone}</a>}
+            </div>
+          </>}
+        </section></div>}
         {showNotifications && <div className="notification-backdrop" onClick={() => setShowNotifications(false)}><section className="notification-sheet" onClick={e => e.stopPropagation()}><div className="notification-sheet-head"><h2>{t.notificationTitle}</h2><button className="icon" onClick={() => setShowNotifications(false)}><X size={18}/></button></div>{!notifications.length && <div className="admin-empty">{t.noNotifications}</div>}{notifications.map(n => <article className={`notification-item ${n.is_read ? '' : 'unread'}`} key={n.id}><div className="notification-title">{n.title || n.type}</div><p>{n.message}</p><small>{new Date(n.created_at).toLocaleString(lang === 'ky' ? 'ky-KG' : 'ru-RU')}</small>{!n.is_read && <button onClick={() => void markNotificationRead(n.id)}>{t.markRead}</button>}</article>)}</section></div>}
         {error && <div className="error-box">{error}</div>}
         {notice && <div className="success-box"><Check size={16} />{notice}<button onClick={() => setNotice('')} aria-label="Close"><X size={15} /></button></div>}

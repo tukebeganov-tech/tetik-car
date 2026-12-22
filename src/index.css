@@ -257,3 +257,24 @@
 .photo-preview{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#edf0f3}
 .photo-preview img{width:100%;height:100%;object-fit:cover;display:block}
 .photo-preview button{position:absolute;top:5px;right:5px;width:25px;height:25px;border:0;border-radius:50%;background:#111827cc;color:#fff;display:grid;place-items:center}
+
+
+/* Product detail view */
+.product-result-clickable{cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.product-result-clickable:active{transform:scale(.99)}
+.detail-hint{display:flex;align-items:center;justify-content:flex-end;gap:3px;color:#638a1c;font-size:11px;font-weight:800;margin-top:10px}
+.product-detail-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(13,20,31,.58);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.product-detail-sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#fff;border-radius:22px 22px 16px 16px;padding:18px 16px 24px;box-shadow:0 16px 60px rgba(0,0,0,.25)}
+.product-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.product-detail-head h2{font-size:17px;margin:0;color:#17202d}
+.product-detail-gallery{display:flex;gap:9px;overflow-x:auto;margin:0 -2px 14px;padding-bottom:4px}
+.product-detail-gallery img{width:78%;min-width:78%;height:230px;object-fit:cover;border-radius:14px;background:#f2f4f6}
+.product-detail-cover{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin-bottom:14px}
+.product-detail-price{font-size:22px;font-weight:900;color:#17202d;margin:8px 0}
+.product-detail-title{font-size:19px;margin:4px 0 8px;color:#17202d}
+.product-detail-meta{font-size:12px;color:#687384;margin-bottom:14px}
+.product-detail-line{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #edf0f3;padding:10px 0;font-size:13px}
+.product-detail-line b{color:#687384}.product-detail-line span{text-align:right;color:#17202d}
+.product-detail-sheet>h3{font-size:14px;margin:14px 0 6px}.product-detail-description{font-size:13px;line-height:1.55;color:#566273;white-space:pre-wrap}
+.product-detail-seller{background:#f6f8fa;border-radius:14px;padding:14px;margin-top:16px;font-size:13px}.product-detail-seller p{color:#687384;margin:7px 0 12px}
+.product-detail-call{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;width:100%;box-sizing:border-box}
