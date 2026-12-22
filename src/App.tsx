@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   ArrowLeft, ArrowRight, Bell, CarFront, Check, ChevronRight, CircleUserRound,
   Home, Languages, LogOut, MapPin, MessageCircle, Package, Plus, Search,
-  Store, UserRound, X, Wrench
+  Store, UserRound, X, Wrench, ShieldCheck
 } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type Lang = 'ky' | 'ru'
-type Tab = 'home' | 'search' | 'add' | 'offers' | 'profile' | 'shop'
+type Tab = 'home' | 'search' | 'add' | 'offers' | 'profile' | 'shop' | 'admin'
 type Profile = {
   id: string
   full_name: string | null
@@ -24,7 +24,7 @@ type Business = {
   address: string | null
   status: string
 }
-type Product = {
+type AdminBusiness = Business & { created_at?: string | null; created_by?: string | null }\ntype Product = {
   id: string
   title: string
   description: string | null
@@ -63,7 +63,7 @@ const text = {
     requestPart: 'Керектүү тетик', requestDesc: 'Кошумча маалымат', budget: 'Бюджет (сом)',
     sendRequest: 'Суроо-талап жөнөтүү', requestSent: 'Суроо-талап жөнөтүлдү.', myRequests: 'Менин суроо-талаптарым',
     delivery: 'Жеткирүү бар', logoutConfirm: 'Аккаунттан чыгасызбы?', roleAdmin: 'Администратор',
-    noBusinessYet: 'Дүкөн маалыматтары табылган жок.', open: 'Ачуу', back: 'Артка'
+    noBusinessYet: 'Дүкөн маалыматтары табылган жок.', open: 'Ачуу', back: 'Артка', admin: 'Админ', adminTitle: 'Администратор панели', pendingShops: 'Текшерүүнү күтүп жаткан дүкөндөр', approve: 'Жактыруу', reject: 'Четке кагуу', noPending: 'Жаңы өтүнмөлөр жок.', approvedNotice: 'Дүкөн жактырылды.', rejectedNotice: 'Дүкөн четке кагылды.'
   },
   ru: {
     home: 'Главная', search: 'Поиск', add: 'Объявить', offers: 'Предложения', profile: 'Профиль',
@@ -89,7 +89,7 @@ const text = {
     requestPart: 'Какая запчасть нужна?', requestDesc: 'Дополнительная информация', budget: 'Бюджет (сом)',
     sendRequest: 'Отправить запрос', requestSent: 'Запрос отправлен.', myRequests: 'Мои запросы',
     delivery: 'Есть доставка', logoutConfirm: 'Выйти из аккаунта?', roleAdmin: 'Администратор',
-    noBusinessYet: 'Данные магазина не найдены.', open: 'Открыть', back: 'Назад'
+    noBusinessYet: 'Данные магазина не найдены.', open: 'Открыть', back: 'Назад', admin: 'Админ', adminTitle: 'Панель администратора', pendingShops: 'Магазины на проверке', approve: 'Одобрить', reject: 'Отклонить', noPending: 'Новых заявок нет.', approvedNotice: 'Магазин одобрен.', rejectedNotice: 'Магазин отклонён.'
   }
 }
 
@@ -111,7 +111,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('home')
   const [profile, setProfile] = useState<Profile | null>(null)
   const [business, setBusiness] = useState<Business | null>(null)
-  const [products, setProducts] = useState<Product[]>([])
+  const [products, setProducts] = useState<Product[]>([])\n  const [adminBusinesses, setAdminBusinesses] = useState<AdminBusiness[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -163,6 +163,18 @@ export default function App() {
     if (profileData) {
       setProfile(profileData as Profile)
       if (profileData.language === 'ky' || profileData.language === 'ru') setLang(profileData.language)
+    }
+
+    if (profileData?.role === 'admin') {
+      const { data: adminRows, error: adminError } = await supabase
+        .from('businesses')
+        .select('id,name,description,phone,address,status,created_at,created_by')
+        .eq('status', 'pending')
+        .order('created_at', { ascending: true })
+      if (adminError) throw adminError
+      setAdminBusinesses((adminRows || []) as AdminBusiness[])
+    } else {
+      setAdminBusinesses([])
     }
 
     const { data: businessData, error: businessError } = await supabase
@@ -405,6 +417,29 @@ export default function App() {
     }
   }
 
+  const reviewBusiness = async (businessId: string, status: 'approved' | 'rejected') => {
+    if (!supabase || profile?.role !== 'admin') {
+      setError(lang === 'ky' ? 'Администратор уруксаты талап кылынат.' : 'Требуются права администратора.')
+      return
+    }
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const { error: updateError } = await supabase
+        .from('businesses')
+        .update({ status })
+        .eq('id', businessId)
+      if (updateError) throw updateError
+      setNotice(status === 'approved' ? t.approvedNotice : t.rejectedNotice)
+      await loadData()
+    } catch (e) {
+      setError((e as Error).message || t.error)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const logout = async () => {
     if (!supabase) return
     if (!window.confirm(t.logoutConfirm)) return
@@ -416,6 +451,7 @@ export default function App() {
 
   const visibleProducts = useMemo(() => products.filter(p => p.status !== 'deleted'), [products])
   const nav = [
+    ...(profile?.role === 'admin' ? [{ id: 'admin' as Tab, icon: ShieldCheck, label: t.admin }] : []),
     { id: 'home' as Tab, icon: Home, label: t.home },
     { id: 'search' as Tab, icon: Search, label: t.search },
     { id: 'add' as Tab, icon: Plus, label: t.add },
@@ -528,6 +564,29 @@ export default function App() {
                 <button className="primary form-gap" disabled={busy} onClick={() => void sendRequest()}>{busy ? t.loading : t.sendRequest}</button>
               </div>
             )}
+          </section>
+        )}
+
+        {tab === 'admin' && profile?.role === 'admin' && (
+          <section className="profile-page">
+            <div className="profile-title"><span className="kicker">ADMINISTRATION</span><h1>{t.adminTitle}</h1></div>
+            <div className="profile-card">
+              <div className="profile-avatar"><ShieldCheck size={30} /></div>
+              <h2>{t.pendingShops} ({adminBusinesses.length})</h2>
+              {!adminBusinesses.length && <p>{t.noPending}</p>}
+              {adminBusinesses.map(item => (
+                <article className="product-result" key={item.id}>
+                  <h3>{item.name}</h3>
+                  <div className="profile-line"><span>{t.phone}</span><b>{item.phone || '—'}</b></div>
+                  <div className="profile-line"><span>{t.address}</span><b>{item.address || '—'}</b></div>
+                  {item.description && <p>{item.description}</p>}
+                  <div className="form-grid two form-gap">
+                    <button className="primary" disabled={busy} onClick={() => void reviewBusiness(item.id, 'approved')}>{t.approve}</button>
+                    <button className="secondary-action" disabled={busy} onClick={() => void reviewBusiness(item.id, 'rejected')}>{t.reject}</button>
+                  </div>
+                </article>
+              ))}
+            </div>
           </section>
         )}
 
