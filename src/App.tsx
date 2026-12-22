@@ -76,7 +76,7 @@ const text = {
     requestPart: 'Керектүү тетик', requestDesc: 'Кошумча маалымат', budget: 'Бюджет (сом)',
     sendRequest: 'Суроо-талап жөнөтүү', requestSent: 'Суроо-талап жөнөтүлдү.', myRequests: 'Менин суроо-талаптарым',
     delivery: 'Жеткирүү бар', logoutConfirm: 'Аккаунттан чыгасызбы?', roleAdmin: 'Администратор',
-    noBusinessYet: 'Дүкөн маалыматтары табылган жок.', open: 'Ачуу', back: 'Артка', admin: 'Админ', adminTitle: 'Администратор панели', pendingShops: 'Текшерүүнү күтүп жаткан дүкөндөр', approve: 'Жактыруу', reject: 'Четке кагуу', noPending: 'Жаңы өтүнмөлөр жок.', allShops: 'Баары', approvedShops: 'Жактырылган', rejectedShops: 'Четке кагылган', searchShops: 'Дүкөн же телефон издөө', approvedNotice: 'Дүкөн жактырылды.', rejectedNotice: 'Дүкөн четке кагылды.', openRequests: 'Ачык суроо-талаптар', sendOffer: 'Сунуш жөнөтүү', offerPrice: 'Сунуш баасы (сом)', offerCondition: 'Тетиктин абалы', offerDescription: 'Сунуш жөнүндө маалымат', offerDelivery: 'Жеткирүү бар', offerWarranty: 'Кепилдик (күн)', offerSent: 'Сунуш ийгиликтүү жөнөтүлдү.', noRequests: 'Азырынча суроо-талап жок.', noMyRequests: 'Сизде азырынча суроо-талап жок.', waitingOffers: 'Сатуучулардын сунушу күтүлүүдө.', offersCount: 'Сунуштар', requestBudget: 'Бюджет', contactSeller: 'Сатуучуга чалуу', refresh: 'Жаңыртуу', notificationTitle: 'Билдирүүлөр', noNotifications: 'Азырынча билдирүү жок.', unread: 'Жаңы', markRead: 'Окулду', adminSubtitle: 'Дүкөндөрдү башкаруу жана өтүнмөлөрдү текшерүү', allShopsCount: 'Бардык дүкөндөр', newApplications: 'жаңы өтүнмө', close: 'Жабуу', offerNoPhone: 'Телефон көрсөтүлгөн эмес.', details: 'Толук маалымат', partDetails: 'Тетик жөнүндө маалымат', stock: 'Калдык', warranty: 'Кепилдик', sellerInfo: 'Сатуучу', callSeller: 'Сатуучуга чалуу', closeDetails: 'Жабуу', noDescription: 'Сүрөттөмө берилген эмес.'
+    noBusinessYet: 'Дүкөн маалыматтары табылган жок.', open: 'Ачуу', back: 'Артка', admin: 'Админ', adminTitle: 'Администратор панели', pendingShops: 'Текшерүүнү күтүп жаткан дүкөндөр', approve: 'Жактыруу', reject: 'Четке кагуу', noPending: 'Жаңы өтүнмөлөр жок.', allShops: 'Баары', approvedShops: 'Жактырылган', rejectedShops: 'Четке кагылган', searchShops: 'Дүкөн же телефон издөө', approvedNotice: 'Дүкөн жактырылды.', rejectedNotice: 'Дүкөн четке кагылды.', openRequests: 'Ачык суроо-талаптар', sendOffer: 'Сунуш жөнөтүү', offerPrice: 'Сунуш баасы (сом)', offerCondition: 'Тетиктин абалы', offerDescription: 'Сунуш жөнүндө маалымат', offerDelivery: 'Жеткирүү бар', offerWarranty: 'Кепилдик (күн)', offerSent: 'Сунуш ийгиликтүү жөнөтүлдү.', noRequests: 'Азырынча суроо-талап жок.', noMyRequests: 'Сизде азырынча суроо-талап жок.', waitingOffers: 'Сатуучулардын сунушу күтүлүүдө.', offersCount: 'Сунуштар', requestBudget: 'Бюджет', contactSeller: 'Сатуучуга чалуу', refresh: 'Жаңыртуу', notificationTitle: 'Билдирүүлөр', noNotifications: 'Азырынча билдирүү жок.', unread: 'Жаңы', markRead: 'Окулду', adminSubtitle: 'Дүкөндөрдү башкаруу жана өтүнмөлөрдү текшерүү', allShopsCount: 'Бардык дүкөндөр', newApplications: 'жаңы өтүнмө', close: 'Жабуу', offerNoPhone: 'Телефон көрсөтүлгөн эмес.', details: 'Толук маалымат', partDetails: 'Тетик жөнүндө маалымат', stock: 'Калдык', warranty: 'Кепилдик', sellerInfo: 'Сатуучу', callSeller: 'Сатуучуга чалуу', closeDetails: 'Жабуу', noDescription: 'Сүрөттөмө берилген эмес.', orderNow: 'Заказ берүү', orderQty: 'Заказдын саны', pickup: 'Өзүм алып кетем', deliveryOrder: 'Жеткирип берүү', deliveryAddress: 'Жеткирүү дареги', orderSuccess: 'Заказ ийгиликтүү түзүлдү. Сатуучу сиз менен байланышат.', orderFailed: 'Заказ түзүлгөн жок.'
   },
   ru: {
     home: 'Главная', search: 'Поиск', add: 'Объявить', offers: 'Предложения', profile: 'Профиль',
@@ -103,7 +103,7 @@ const text = {
     requestPart: 'Какая запчасть нужна?', requestDesc: 'Дополнительная информация', budget: 'Бюджет (сом)',
     sendRequest: 'Отправить запрос', requestSent: 'Запрос отправлен.', myRequests: 'Мои запросы',
     delivery: 'Есть доставка', logoutConfirm: 'Выйти из аккаунта?', roleAdmin: 'Администратор',
-    noBusinessYet: 'Данные магазина не найдены.', open: 'Открыть', back: 'Назад', admin: 'Админ', adminTitle: 'Панель администратора', pendingShops: 'Магазины на проверке', approve: 'Одобрить', reject: 'Отклонить', noPending: 'Новых заявок нет.', allShops: 'Все', approvedShops: 'Одобренные', rejectedShops: 'Отклонённые', searchShops: 'Поиск магазина или телефона', approvedNotice: 'Магазин одобрен.', rejectedNotice: 'Магазин отклонён.', openRequests: 'Открытые запросы', sendOffer: 'Отправить предложение', offerPrice: 'Цена предложения (сом)', offerCondition: 'Состояние детали', offerDescription: 'Комментарий к предложению', offerDelivery: 'Есть доставка', offerWarranty: 'Гарантия (дней)', offerSent: 'Предложение успешно отправлено.', noRequests: 'Пока нет запросов.', noMyRequests: 'У вас пока нет запросов.', waitingOffers: 'Ожидаем предложения продавцов.', offersCount: 'Предложений', requestBudget: 'Бюджет', contactSeller: 'Позвонить продавцу', refresh: 'Обновить', notificationTitle: 'Уведомления', noNotifications: 'Пока нет уведомлений.', unread: 'Новое', markRead: 'Прочитано', adminSubtitle: 'Управление магазинами и проверка заявок', allShopsCount: 'Всего магазинов', newApplications: 'новых заявок', close: 'Закрыть', offerNoPhone: 'Телефон не указан.', details: 'Подробнее', partDetails: 'Информация о запчасти', stock: 'В наличии', warranty: 'Гарантия', sellerInfo: 'Продавец', callSeller: 'Позвонить продавцу', closeDetails: 'Закрыть', noDescription: 'Описание не указано.'
+    noBusinessYet: 'Данные магазина не найдены.', open: 'Открыть', back: 'Назад', admin: 'Админ', adminTitle: 'Панель администратора', pendingShops: 'Магазины на проверке', approve: 'Одобрить', reject: 'Отклонить', noPending: 'Новых заявок нет.', allShops: 'Все', approvedShops: 'Одобренные', rejectedShops: 'Отклонённые', searchShops: 'Поиск магазина или телефона', approvedNotice: 'Магазин одобрен.', rejectedNotice: 'Магазин отклонён.', openRequests: 'Открытые запросы', sendOffer: 'Отправить предложение', offerPrice: 'Цена предложения (сом)', offerCondition: 'Состояние детали', offerDescription: 'Комментарий к предложению', offerDelivery: 'Есть доставка', offerWarranty: 'Гарантия (дней)', offerSent: 'Предложение успешно отправлено.', noRequests: 'Пока нет запросов.', noMyRequests: 'У вас пока нет запросов.', waitingOffers: 'Ожидаем предложения продавцов.', offersCount: 'Предложений', requestBudget: 'Бюджет', contactSeller: 'Позвонить продавцу', refresh: 'Обновить', notificationTitle: 'Уведомления', noNotifications: 'Пока нет уведомлений.', unread: 'Новое', markRead: 'Прочитано', adminSubtitle: 'Управление магазинами и проверка заявок', allShopsCount: 'Всего магазинов', newApplications: 'новых заявок', close: 'Закрыть', offerNoPhone: 'Телефон не указан.', details: 'Подробнее', partDetails: 'Информация о запчасти', stock: 'В наличии', warranty: 'Гарантия', sellerInfo: 'Продавец', callSeller: 'Позвонить продавцу', closeDetails: 'Закрыть', noDescription: 'Описание не указано.', orderNow: 'Оформить заказ', orderQty: 'Количество', pickup: 'Самовывоз', deliveryOrder: 'Доставка', deliveryAddress: 'Адрес доставки', orderSuccess: 'Заказ успешно создан. Продавец свяжется с вами.', orderFailed: 'Не удалось создать заказ.'
   }
 }
 
@@ -176,6 +176,10 @@ export default function App() {
   const [searched, setSearched] = useState(false)
   const [selectedProduct, setSelectedProduct] = useState<any | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
+  const [orderQuantity, setOrderQuantity] = useState('1')
+  const [orderDelivery, setOrderDelivery] = useState<'pickup' | 'delivery'>('pickup')
+  const [orderAddress, setOrderAddress] = useState('')
+  const [orderBusy, setOrderBusy] = useState(false)
 
   const [shopName, setShopName] = useState('')
   const [shopPhone, setShopPhone] = useState('')
@@ -680,6 +684,52 @@ export default function App() {
     }
   }
 
+  const submitProductOrder = async () => {
+    if (!supabase || !selectedProduct?.id) return
+    if (!profile) {
+      setError(t.loginRequired)
+      return
+    }
+    const quantity = Number(orderQuantity)
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > Number(selectedProduct.quantity || 0)) {
+      setError(lang === 'ky' ? 'Заказ санын туура көрсөтүңүз.' : 'Укажите корректное количество заказа.')
+      return
+    }
+    if (orderDelivery === 'delivery' && !orderAddress.trim()) {
+      setError(lang === 'ky' ? 'Жеткирүү дарегин жазыңыз.' : 'Укажите адрес доставки.')
+      return
+    }
+    setOrderBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const { data, error: orderError } = await supabase.rpc('create_product_order', {
+        p_product_id: selectedProduct.id,
+        p_quantity: quantity,
+        p_delivery_method: orderDelivery,
+        p_delivery_address: orderDelivery === 'delivery' ? orderAddress.trim() : null,
+        p_customer_phone: profile.phone || null
+      })
+      if (orderError) throw orderError
+      if (!data) throw new Error(t.orderFailed)
+      setSelectedProduct(null)
+      setOrderQuantity('1')
+      setOrderAddress('')
+      setOrderDelivery('pickup')
+      setNotice(`${t.orderSuccess} № ${String(data).slice(0, 8)}`)
+      await loadLatestProducts()
+      if (searched) await runSearch()
+    } catch (e: any) {
+      const message = String(e?.message || '')
+      if (message.includes('INSUFFICIENT_STOCK')) setError(lang === 'ky' ? 'Кампада жетиштүү товар жок.' : 'Недостаточно товара на складе.')
+      else if (message.includes('PRODUCT_NOT_AVAILABLE')) setError(lang === 'ky' ? 'Бул товар эми жеткиликтүү эмес.' : 'Этот товар больше недоступен.')
+      else if (message.includes('AUTH_REQUIRED')) setError(t.loginRequired)
+      else setError(message || t.orderFailed)
+    } finally {
+      setOrderBusy(false)
+    }
+  }
+
   const filteredAdminBusinesses = useMemo(() => adminBusinesses.filter(item => {
     const matchesStatus = adminFilter === 'all' || item.status === adminFilter
     const needle = adminSearch.trim().toLowerCase()
@@ -952,6 +1002,13 @@ export default function App() {
             {selectedProduct.sku && <div className="product-detail-line"><b>SKU</b><span>{selectedProduct.sku}</span></div>}
             {selectedProduct.warranty_days != null && <div className="product-detail-line"><b>{t.warranty}</b><span>{selectedProduct.warranty_days} {lang === 'ky' ? 'күн' : 'дней'}</span></div>}
             <h3>{t.description}</h3><p className="product-detail-description">{selectedProduct.description || t.noDescription}</p>
+            {profile && selectedProduct.status === 'active' && Number(selectedProduct.quantity) > 0 && <div className="product-order-box">
+              <label>{t.orderQty}<input className="full-input" type="number" min="1" max={selectedProduct.quantity} value={orderQuantity} onChange={e => setOrderQuantity(e.target.value)} /></label>
+              <div className="product-order-method"><button type="button" className={orderDelivery === 'pickup' ? 'chosen' : ''} onClick={() => setOrderDelivery('pickup')}>{t.pickup}</button><button type="button" className={orderDelivery === 'delivery' ? 'chosen' : ''} onClick={() => setOrderDelivery('delivery')}>{t.deliveryOrder}</button></div>
+              {orderDelivery === 'delivery' && <label>{t.deliveryAddress}<input className="full-input" value={orderAddress} onChange={e => setOrderAddress(e.target.value)} placeholder={t.deliveryAddress} /></label>}
+              <button className="primary" disabled={orderBusy} onClick={() => void submitProductOrder()}>{orderBusy ? t.loading : t.orderNow}</button>
+            </div>}
+            {!profile && <p className="product-order-login">{t.loginRequired}</p>}
             <div className="product-detail-seller"><b>{t.sellerInfo}: {selectedProduct.business?.name || selectedProduct.business_name || '—'}</b><p>{selectedProduct.business?.address || selectedProduct.business_address || '—'}</p>
               {(selectedProduct.business?.phone || selectedProduct.business_phone) && <a className="primary product-detail-call" href={`tel:${selectedProduct.business?.phone || selectedProduct.business_phone}`}><Phone size={17}/>{t.callSeller}: {selectedProduct.business?.phone || selectedProduct.business_phone}</a>}
             </div>
