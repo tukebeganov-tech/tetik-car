@@ -50,3 +50,61 @@ textarea.full-input{height:auto;min-height:78px;padding:11px;resize:vertical;lin
 .secondary-action svg:last-child{margin-left:auto;color:#9aa2ad}
 .success-box{margin-top:12px;padding:12px;border-radius:12px;background:#edf8dc;color:#45651a;font-size:11px;line-height:1.5;display:flex;align-items:center;gap:8px}
 .success-box button{margin-left:auto;border:0;background:transparent;color:inherit;display:grid;place-items:center}
+/* Admin cabinet entry and polished admin subpage */
+
+.admin-entry {
+  margin: 16px 0 4px;
+  min-height: 54px;
+  border-color: #dce8c7;
+  background: #f7fbef;
+  color: #24321a;
+}
+
+.admin-entry span {
+  flex: 1;
+  text-align: left;
+  font-weight: 700;
+}
+
+.admin-page .profile-title p {
+  color: #7b8290;
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.admin-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 0 20px;
+}
+
+.admin-summary-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: #effbd8;
+  color: #648b27;
+}
+
+.admin-summary strong {
+  display: block;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.admin-summary small {
+  display: block;
+  margin-top: 4px;
+  color: #7b8290;
+  font-size: 13px;
+}
+
+.admin-page .product-result {
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid #e9ebee;
+  border-radius: 20px;
+}
