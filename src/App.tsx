@@ -173,8 +173,7 @@ export default function App() {
       const { data: adminRows, error: adminError } = await supabase
         .from('businesses')
         .select('id,name,description,phone,address,status,created_at,created_by')
-        .eq('status', 'pending')
-        .order('created_at', { ascending: true })
+        .order('created_at', { ascending: false })
       if (adminError) throw adminError
       setAdminBusinesses((adminRows || []) as AdminBusiness[])
     } else {
@@ -584,7 +583,7 @@ export default function App() {
             <div className="profile-card">
               <div className="admin-summary">
                 <span className="admin-summary-icon"><Store size={20} /></span>
-                <div><strong>{adminBusinesses.length}</strong><small>Бардык дүкөндөр</small></div>
+                <div className="admin-summary-total"><strong>{adminBusinesses.length}</strong><small>Бардык дүкөндөр</small></div>
                 <span className="admin-pending-count">{adminBusinesses.filter(x => x.status === 'pending').length} жаңы өтүнмө</span>
               </div>
               <input className="full-input admin-search" value={adminSearch} onChange={e => setAdminSearch(e.target.value)} placeholder={t.searchShops} />
