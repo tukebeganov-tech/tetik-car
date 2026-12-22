@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   ArrowLeft, ArrowRight, Bell, CarFront, Check, ChevronRight, CircleUserRound,
-  Home, Languages, LogOut, MapPin, MessageCircle, Package, Plus, Search,
+  Home, ImagePlus, Languages, LogOut, MapPin, MessageCircle, Package, Plus, Search,
   Store, UserRound, X, Wrench, ShieldCheck, RefreshCw, Phone
 } from 'lucide-react'
 import { supabase } from './lib/supabase'
@@ -393,6 +393,7 @@ export default function App() {
         productId = result.data.id
       }
       if (productImages.length) {
+        if (!productId) throw new Error(lang === 'ky' ? 'Тетиктин ID номери алынган жок.' : 'Не удалось получить ID товара.')
         const imageRows: { product_id: string; image_url: string; sort_order: number }[] = []
         for (let i = 0; i < productImages.length; i++) {
           const file = productImages[i]
@@ -401,7 +402,9 @@ export default function App() {
           const { error: uploadError } = await supabase.storage.from('product-images').upload(path, file, { cacheControl: '3600', upsert: false, contentType: file.type })
           if (uploadError) throw new Error((lang === 'ky' ? 'Сүрөт жүктөлгөн жок: ' : 'Не удалось загрузить фото: ') + uploadError.message)
           const { data: publicData } = supabase.storage.from('product-images').getPublicUrl(path)
-          imageRows.push({ product_id: productId, image_url: publicData.publicUrl, sort_order: i })
+          const imageUrl = publicData?.publicUrl
+          if (!imageUrl) throw new Error(lang === 'ky' ? 'Сүрөттүн шилтемеси алынган жок.' : 'Не удалось получить ссылку на фото.')
+          imageRows.push({ product_id: productId, image_url: imageUrl, sort_order: i })
         }
         const { error: imageInsertError } = await supabase.from('product_images').insert(imageRows)
         if (imageInsertError) throw new Error((lang === 'ky' ? 'Сүрөт шилтемесин сактоо катасы: ' : 'Ошибка сохранения фото: ') + imageInsertError.message)
