@@ -453,7 +453,6 @@ export default function App() {
 
   const visibleProducts = useMemo(() => products.filter(p => p.status !== 'deleted'), [products])
   const nav = [
-    ...(profile?.role === 'admin' ? [{ id: 'admin' as Tab, icon: ShieldCheck, label: t.admin }] : []),
     { id: 'home' as Tab, icon: Home, label: t.home },
     { id: 'search' as Tab, icon: Search, label: t.search },
     { id: 'add' as Tab, icon: Plus, label: t.add },
@@ -570,11 +569,12 @@ export default function App() {
         )}
 
         {tab === 'admin' && profile?.role === 'admin' && (
-          <section className="profile-page">
-            <div className="profile-title"><span className="kicker">ADMINISTRATION</span><h1>{t.adminTitle}</h1></div>
+          <section className="profile-page admin-page">
+            <button className="link" onClick={() => setTab('profile')}><ArrowLeft size={15} />{t.back}</button>
+            <div className="profile-title"><span className="kicker">ADMINISTRATION</span><h1>{t.adminTitle}</h1><p>Башкаруу жана дүкөндөрдү текшерүү</p></div>
             <div className="profile-card">
               <div className="profile-avatar"><ShieldCheck size={30} /></div>
-              <h2>{t.pendingShops} ({adminBusinesses.length})</h2>
+              <div className="admin-summary"><span className="admin-summary-icon"><Store size={20} /></span><div><strong>{adminBusinesses.length}</strong><small>{t.pendingShops}</small></div></div>
               {!adminBusinesses.length && <p>{t.noPending}</p>}
               {adminBusinesses.map(item => (
                 <article className="product-result" key={item.id}>
@@ -614,6 +614,13 @@ export default function App() {
               <h2>{profile.full_name || 'TETIK.CAR'}</h2>
               <div className="profile-line"><span>{t.phone}</span><b>{profile.phone || '—'}</b></div>
               <div className="profile-line"><span>Telegram ID</span><b>{profile.telegram_id || '—'}</b></div>
+              {profile.role === 'admin' && (
+                <button className="secondary-action admin-entry" onClick={() => setTab('admin')}>
+                  <ShieldCheck size={18} />
+                  <span>{t.adminTitle}</span>
+                  <ChevronRight size={17} />
+                </button>
+              )}
               <div className="mode-switch"><button className={mode === 'customer' ? 'chosen' : ''} onClick={() => setMode('customer')}>{t.customer}</button><button className={mode === 'seller' ? 'chosen' : ''} onClick={() => setMode('seller')}>{t.seller}</button></div>
               <button className="secondary-action" onClick={() => setTab('shop')}><Store size={17} />{t.shop}<ChevronRight size={16} /></button>
               <button className="logout" onClick={() => void logout()}><LogOut size={17} />{t.logout}</button>
