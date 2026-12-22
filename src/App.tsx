@@ -64,7 +64,7 @@ const text = {
     requestPart: 'Керектүү тетик', requestDesc: 'Кошумча маалымат', budget: 'Бюджет (сом)',
     sendRequest: 'Суроо-талап жөнөтүү', requestSent: 'Суроо-талап жөнөтүлдү.', myRequests: 'Менин суроо-талаптарым',
     delivery: 'Жеткирүү бар', logoutConfirm: 'Аккаунттан чыгасызбы?', roleAdmin: 'Администратор',
-    noBusinessYet: 'Дүкөн маалыматтары табылган жок.', open: 'Ачуу', back: 'Артка', admin: 'Админ', adminTitle: 'Администратор панели', pendingShops: 'Текшерүүнү күтүп жаткан дүкөндөр', approve: 'Жактыруу', reject: 'Четке кагуу', noPending: 'Жаңы өтүнмөлөр жок.', approvedNotice: 'Дүкөн жактырылды.', rejectedNotice: 'Дүкөн четке кагылды.'
+    noBusinessYet: 'Дүкөн маалыматтары табылган жок.', open: 'Ачуу', back: 'Артка', admin: 'Админ', adminTitle: 'Администратор панели', pendingShops: 'Текшерүүнү күтүп жаткан дүкөндөр', approve: 'Жактыруу', reject: 'Четке кагуу', noPending: 'Жаңы өтүнмөлөр жок.', allShops: 'Баары', approvedShops: 'Жактырылган', rejectedShops: 'Четке кагылган', searchShops: 'Дүкөн же телефон издөө', approvedNotice: 'Дүкөн жактырылды.', rejectedNotice: 'Дүкөн четке кагылды.'
   },
   ru: {
     home: 'Главная', search: 'Поиск', add: 'Объявить', offers: 'Предложения', profile: 'Профиль',
@@ -90,7 +90,7 @@ const text = {
     requestPart: 'Какая запчасть нужна?', requestDesc: 'Дополнительная информация', budget: 'Бюджет (сом)',
     sendRequest: 'Отправить запрос', requestSent: 'Запрос отправлен.', myRequests: 'Мои запросы',
     delivery: 'Есть доставка', logoutConfirm: 'Выйти из аккаунта?', roleAdmin: 'Администратор',
-    noBusinessYet: 'Данные магазина не найдены.', open: 'Открыть', back: 'Назад', admin: 'Админ', adminTitle: 'Панель администратора', pendingShops: 'Магазины на проверке', approve: 'Одобрить', reject: 'Отклонить', noPending: 'Новых заявок нет.', approvedNotice: 'Магазин одобрен.', rejectedNotice: 'Магазин отклонён.'
+    noBusinessYet: 'Данные магазина не найдены.', open: 'Открыть', back: 'Назад', admin: 'Админ', adminTitle: 'Панель администратора', pendingShops: 'Магазины на проверке', approve: 'Одобрить', reject: 'Отклонить', noPending: 'Новых заявок нет.', allShops: 'Все', approvedShops: 'Одобренные', rejectedShops: 'Отклонённые', searchShops: 'Поиск магазина или телефона', approvedNotice: 'Магазин одобрен.', rejectedNotice: 'Магазин отклонён.'
   }
 }
 
@@ -113,7 +113,7 @@ export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [business, setBusiness] = useState<Business | null>(null)
   const [products, setProducts] = useState<Product[]>([])
-  const [adminBusinesses, setAdminBusinesses] = useState<AdminBusiness[]>([])
+  const [adminBusinesses, setAdminBusinesses] = useState<AdminBusiness[]>([])\n  const [adminFilter, setAdminFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('pending')\n  const [adminSearch, setAdminSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -451,6 +451,13 @@ export default function App() {
     setProducts([])
   }
 
+  const filteredAdminBusinesses = useMemo(() => adminBusinesses.filter(item => {
+    const matchesStatus = adminFilter === 'all' || item.status === adminFilter
+    const needle = adminSearch.trim().toLowerCase()
+    const matchesSearch = !needle || `${item.name} ${item.phone || ''} ${item.address || ''}`.toLowerCase().includes(needle)
+    return matchesStatus && matchesSearch
+  }), [adminBusinesses, adminFilter, adminSearch])
+
   const visibleProducts = useMemo(() => products.filter(p => p.status !== 'deleted'), [products])
   const nav = [
     { id: 'home' as Tab, icon: Home, label: t.home },
@@ -571,27 +578,48 @@ export default function App() {
         {tab === 'admin' && profile?.role === 'admin' && (
           <section className="profile-page admin-page">
             <button className="link" onClick={() => setTab('profile')}><ArrowLeft size={15} />{t.back}</button>
-            <div className="profile-title"><span className="kicker">ADMINISTRATION</span><h1>{t.adminTitle}</h1><p>Башкаруу жана дүкөндөрдү текшерүү</p></div>
+            <div className="profile-title"><span className="kicker">ADMINISTRATION</span><h1>{t.adminTitle}</h1><p>Дүкөндөрдү башкаруу жана өтүнмөлөрдү текшерүү</p></div>
             <div className="profile-card">
-              <div className="profile-avatar"><ShieldCheck size={30} /></div>
-              <div className="admin-summary"><span className="admin-summary-icon"><Store size={20} /></span><div><strong>{adminBusinesses.length}</strong><small>{t.pendingShops}</small></div></div>
-              {!adminBusinesses.length && <p>{t.noPending}</p>}
-              {adminBusinesses.map(item => (
-                <article className="product-result" key={item.id}>
-                  <h3>{item.name}</h3>
+              <div className="admin-summary">
+                <span className="admin-summary-icon"><Store size={20} /></span>
+                <div><strong>{adminBusinesses.length}</strong><small>Бардык дүкөндөр</small></div>
+                <span className="admin-pending-count">{adminBusinesses.filter(x => x.status === 'pending').length} жаңы өтүнмө</span>
+              </div>
+              <input className="full-input admin-search" value={adminSearch} onChange={e => setAdminSearch(e.target.value)} placeholder={t.searchShops} />
+              <div className="admin-filter-row">
+                {([
+                  ['pending', t.pending],
+                  ['approved', t.approvedShops],
+                  ['rejected', t.rejectedShops],
+                  ['all', t.allShops],
+                ] as const).map(([key, label]) => (
+                  <button key={key} className={`admin-filter ${adminFilter === key ? 'active' : ''}`} onClick={() => setAdminFilter(key)}>{label}</button>
+                ))}
+              </div>
+              {!filteredAdminBusinesses.length && <p className="admin-empty">{t.noPending}</p>}
+              {filteredAdminBusinesses.map(item => (
+                <article className="product-result admin-shop-card" key={item.id}>
+                  <div className="admin-shop-heading">
+                    <h3>{item.name}</h3>
+                    <span className={`admin-status status-${item.status}`}>{item.status === 'approved' ? t.approved : item.status === 'rejected' ? t.rejected : t.pending}</span>
+                  </div>
                   <div className="profile-line"><span>{t.phone}</span><b>{item.phone || '—'}</b></div>
                   <div className="profile-line"><span>{t.address}</span><b>{item.address || '—'}</b></div>
                   {item.description && <p>{item.description}</p>}
-                  <div className="form-grid two form-gap">
-                    <button className="primary" disabled={busy} onClick={() => void reviewBusiness(item.id, 'approved')}>{t.approve}</button>
-                    <button className="secondary-action" disabled={busy} onClick={() => void reviewBusiness(item.id, 'rejected')}>{t.reject}</button>
-                  </div>
+                  {item.status === 'pending' && (
+                    <div className="form-grid two form-gap">
+                      <button className="primary" disabled={busy} onClick={() => void reviewBusiness(item.id, 'approved')}>{t.approve}</button>
+                      <button className="secondary-action" disabled={busy} onClick={() => void reviewBusiness(item.id, 'rejected')}>{t.reject}</button>
+                    </div>
+                  )}
+                  {item.status === 'rejected' && (
+                    <button className="primary form-gap" disabled={busy} onClick={() => void reviewBusiness(item.id, 'approved')}>{t.approve}</button>
+                  )}
                 </article>
               ))}
             </div>
           </section>
         )}
-
         {tab === 'shop' && (
           <section className="profile-page">
             <button className="link" onClick={() => setTab('profile')}><ArrowLeft size={15} />{t.back}</button>
