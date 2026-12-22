@@ -61,7 +61,8 @@ const text = {
     find: 'Тетиктерди издөө', results: 'Табылган тетиктер', noResults: 'Тетик табылган жок.',
     addTitle: 'Жаңы жарыя', shopFirst: 'Адегенде дүкөн ачыңыз. Дүкөн текшерилгенден кийин тетик жарыялай аласыз.',
     openShop: 'Дүкөн ачуу', productTitle: 'Тетиктин аталышы', productDesc: 'Сүрөттөмө', oem: 'OEM номери',
-    productPrice: 'Баасы (сом)', quantity: 'Саны', saveProduct: 'Жарыялоо', shopName: 'Дүкөндүн аталышы',
+    productPrice: 'Баасы (сом)', quantity: 'Саны', saveProduct: 'Жарыялоо',
+    uploadPhotos: 'Тетиктин сүрөттөрү', photoHint: '5 сүрөткө чейин, ар бири 5 МБдан ашпасын', removePhoto: 'Өчүрүү', shopName: 'Дүкөндүн аталышы',
     phone: 'Телефон', address: 'Дарек', description: 'Кыскача маалымат', createShop: 'Дүкөн ачууга өтүнмө',
     shop: 'Менин дүкөнүм', pending: 'Текшерилүүдө', approved: 'Ырасталды', rejected: 'Четке кагылды',
     noShop: 'Сизде дүкөн жок', shopStatus: 'Дүкөндүн абалы', myProducts: 'Менин жарыяларым',
@@ -87,7 +88,8 @@ const text = {
     find: 'Найти запчасти', results: 'Найденные запчасти', noResults: 'Запчасти не найдены.',
     addTitle: 'Новое объявление', shopFirst: 'Сначала откройте магазин. После проверки магазина вы сможете публиковать запчасти.',
     openShop: 'Открыть магазин', productTitle: 'Название детали', productDesc: 'Описание', oem: 'OEM-номер',
-    productPrice: 'Цена (сом)', quantity: 'Количество', saveProduct: 'Опубликовать', shopName: 'Название магазина',
+    productPrice: 'Цена (сом)', quantity: 'Количество', saveProduct: 'Опубликовать',
+    uploadPhotos: 'Фотографии запчасти', photoHint: 'До 5 фото, каждое не более 5 МБ', removePhoto: 'Убрать', shopName: 'Название магазина',
     phone: 'Телефон', address: 'Адрес', description: 'Краткое описание', createShop: 'Отправить заявку на магазин',
     shop: 'Мой магазин', pending: 'На проверке', approved: 'Подтверждён', rejected: 'Отклонён',
     noShop: 'У вас пока нет магазина', shopStatus: 'Статус магазина', myProducts: 'Мои объявления',
@@ -158,6 +160,8 @@ export default function App() {
   const [productPrice, setProductPrice] = useState('')
   const [productQuantity, setProductQuantity] = useState('1')
   const [productCondition, setProductCondition] = useState('used')
+  const [productImages, setProductImages] = useState<File[]>([])
+  const [productImagePreviews, setProductImagePreviews] = useState<string[]>([])
 
   const [requestTitle, setRequestTitle] = useState('')
   const [requestDescription, setRequestDescription] = useState('')
@@ -165,6 +169,11 @@ export default function App() {
 
   const t = text[lang]
   useEffect(() => { localStorage.setItem('tetik-lang', lang); document.documentElement.lang = lang }, [lang])
+  useEffect(() => {
+    const urls = productImages.map(file => URL.createObjectURL(file))
+    setProductImagePreviews(urls)
+    return () => urls.forEach(url => URL.revokeObjectURL(url))
+  }, [productImages])
 
   const loadLatestProducts = useCallback(async () => {
     if (!supabase) return
@@ -373,10 +382,30 @@ export default function App() {
         quantity: Number(productQuantity),
         status: 'active'
       }
-      const result = editingProductId
-        ? await supabase.from('products').update(payload).eq('id', editingProductId).eq('business_id', business.id)
-        : await supabase.from('products').insert(payload)
-      if (result.error) throw result.error
+      let productId = editingProductId
+      if (editingProductId) {
+        const result = await supabase.from('products').update(payload).eq('id', editingProductId).eq('business_id', business.id).select('id').single()
+        if (result.error) throw result.error
+        productId = result.data.id
+      } else {
+        const result = await supabase.from('products').insert(payload).select('id').single()
+        if (result.error) throw result.error
+        productId = result.data.id
+      }
+      if (productImages.length) {
+        const imageRows: { product_id: string; image_url: string; sort_order: number }[] = []
+        for (let i = 0; i < productImages.length; i++) {
+          const file = productImages[i]
+          const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg'
+          const path = `${business.id}/${productId}/${crypto.randomUUID()}.${ext}`
+          const { error: uploadError } = await supabase.storage.from('product-images').upload(path, file, { cacheControl: '3600', upsert: false, contentType: file.type })
+          if (uploadError) throw new Error((lang === 'ky' ? 'Сүрөт жүктөлгөн жок: ' : 'Не удалось загрузить фото: ') + uploadError.message)
+          const { data: publicData } = supabase.storage.from('product-images').getPublicUrl(path)
+          imageRows.push({ product_id: productId, image_url: publicData.publicUrl, sort_order: i })
+        }
+        const { error: imageInsertError } = await supabase.from('product_images').insert(imageRows)
+        if (imageInsertError) throw new Error((lang === 'ky' ? 'Сүрөт шилтемесин сактоо катасы: ' : 'Ошибка сохранения фото: ') + imageInsertError.message)
+      }
       setNotice(editingProductId ? (lang === 'ky' ? 'Жарыя жаңыртылды.' : 'Объявление обновлено.') : t.successProduct)
       setEditingProductId(null)
       setProductTitle('')
@@ -384,6 +413,7 @@ export default function App() {
       setProductOem('')
       setProductPrice('')
       setProductQuantity('1')
+      setProductImages([])
       await loadData()
       await loadLatestProducts()
       setTab('shop')
@@ -706,6 +736,18 @@ export default function App() {
                 <input className="full-input" value={productTitle} onChange={e => setProductTitle(e.target.value)} placeholder={t.productTitle} />
                 <input className="full-input form-gap" value={productOem} onChange={e => setProductOem(e.target.value)} placeholder={t.oem} />
                 <textarea className="full-input form-gap" rows={3} value={productDescription} onChange={e => setProductDescription(e.target.value)} placeholder={t.productDesc} />
+                <div className="photo-upload form-gap">
+                  <label className="field-label" htmlFor="product-photo-input"><ImagePlus size={16} /> {t.uploadPhotos}</label>
+                  <input id="product-photo-input" className="photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e => {
+                    const chosen = Array.from(e.target.files || [])
+                    const valid = chosen.filter(file => file.size <= 5 * 1024 * 1024 && ['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
+                    if (valid.length !== chosen.length) setError(lang === 'ky' ? 'JPG, PNG же WEBP сүрөттөрүн гана тандаңыз (ар бири 5 МБга чейин).' : 'Выберите JPG, PNG или WEBP (до 5 МБ каждый).')
+                    setProductImages(prev => [...prev, ...valid].slice(0, 5))
+                    e.currentTarget.value = ''
+                  }} />
+                  <small>{t.photoHint}</small>
+                  {productImagePreviews.length > 0 && <div className="photo-preview-grid">{productImagePreviews.map((src, index) => <div className="photo-preview" key={`${src}-${index}`}><img src={src} alt={`Product ${index + 1}`} /><button type="button" aria-label={t.removePhoto} onClick={() => setProductImages(prev => prev.filter((_, i) => i !== index))}><X size={14} /></button></div>)}</div>}
+                </div>
                 <div className="choice-row form-gap"><button className={productCondition === 'new' ? 'chosen' : ''} onClick={() => setProductCondition('new')}>{t.new}</button><button className={productCondition === 'used' ? 'chosen' : ''} onClick={() => setProductCondition('used')}>{t.used}</button></div>
                 <div className="form-grid form-gap"><input className="full-input" inputMode="numeric" value={productPrice} onChange={e => setProductPrice(e.target.value.replace(/[^0-9]/g, ''))} placeholder={t.productPrice} /><input className="full-input" inputMode="numeric" value={productQuantity} onChange={e => setProductQuantity(e.target.value.replace(/[^0-9]/g, ''))} placeholder={t.quantity} /></div>
                 <button className="primary form-gap" disabled={busy} onClick={() => void publishProduct()}>{busy ? t.loading : editingProductId ? (lang === 'ky' ? 'Сактоо' : 'Сохранить') : t.saveProduct}</button>
