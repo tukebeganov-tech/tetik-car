@@ -1,0 +1,15 @@
+TETIK.CAR — UI and category search repair
+
+Replace the complete project folder contents with the files in this archive.
+The archive preserves the original project and includes:
+- src/App.tsx: category search now queries the selected parent category and its direct subcategories, merging duplicate products.
+- src/index.css: stable mobile category-chip layout and existing design styles.
+- src/main.tsx and index.html: explicit Vite stylesheet entry to prevent the app stylesheet from being omitted.
+
+After replacing files:
+1. Commit and push the project to GitHub.
+2. Deploy through Cloudflare Pages.
+3. Hard refresh the Telegram Mini App (close it fully and reopen).
+4. Test a category with known products and a category with subcategories.
+
+Build could not be verified in this environment because npm dependency installation did not complete.
