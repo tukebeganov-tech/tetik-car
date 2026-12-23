@@ -969,7 +969,41 @@ export default function App() {
             </section>
             <section className="section">
               <div className="heading"><div><span className="kicker">CATALOG</span><h2>{t.categories}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div>
-              <div className="cats">{mainCategories.map(c => <button className="cat" key={c.id} onClick={() => { setSearchCategoryId(c.id); setSearchSubcategoryId(''); setTab('search') }}><span><Wrench size={21} /></span><b>{catalogLabel(c, lang)}</b><ChevronRight size={15} /></button>)}</div>
+<div className="cats">
+  {mainCategories.map(c => {
+    const label = catalogLabel(c, lang).toLowerCase()
+    const image =
+      /аккум|батар|battery/.test(label) ? 'battery' :
+      /аксесс|accessor/.test(label) ? 'interior' :
+      /выхлоп|глушител|exhaust/.test(label) ? 'exhaust' :
+      /двигател|мотор|engine/.test(label) ? 'engine' :
+      /электромоб|электрич|ev/.test(label) ? 'ev-battery' :
+      /кол[её]с|диск|шина|wheel/.test(label) ? 'wheels' :
+      /короб|передач|сцеплен|gearbox/.test(label) ? 'gearbox' :
+      /кузов|body/.test(label) ? 'lights' :
+      /рулев|управлен|steer/.test(label) ? 'steering' :
+      /салон|interior/.test(label) ? 'interior' :
+      /охлажден|радиатор|cool/.test(label) ? 'cooling' :
+      /топлив|fuel/.test(label) ? 'fuel' :
+      /тормоз|brake/.test(label) ? 'brakes' :
+      /подвес|амортиз|пружин|suspension/.test(label) ? 'suspension' :
+      /фильтр|filter/.test(label) ? 'filters' :
+      /генератор|alternator/.test(label) ? 'alternator' : 'engine'
+    return (
+      <button className="cat" key={c.id} onClick={() => {
+        setSearchCategoryId(c.id)
+        setSearchSubcategoryId('')
+        setTab('search')
+      }}>
+        <span className="cat-visual">
+          <img src={`/categories/${image}.png`} alt="" loading="lazy" />
+        </span>
+        <b>{catalogLabel(c, lang)}</b>
+        <ChevronRight size={18} />
+      </button>
+    )
+  })}
+</div>
             </section>
             <section className="request"><span className="kicker">SMART REQUEST</span><h2>{t.requestTitle}</h2><p>{t.requestSub}</p><button onClick={openRequest}>{t.request}<ArrowRight size={16} /></button></section>
             <section className="section"><div className="heading"><div><span className="kicker">FRESH PARTS</span><h2>{t.latest}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div>
