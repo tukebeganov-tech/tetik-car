@@ -205,6 +205,7 @@ export default function App() {
   const [reviewedOrderIds, setReviewedOrderIds] = useState<string[]>([])
   const [businessRatings, setBusinessRatings] = useState<Record<string, { average: number; count: number }>>({})
   const [notifications, setNotifications] = useState<any[]>([])
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0)
   const [showNotifications, setShowNotifications] = useState(false)
 
   const [query, setQuery] = useState('')
@@ -828,17 +829,55 @@ export default function App() {
     finally { setBusy(false) }
   }
 
+  const loadUnreadNotificationCount = useCallback(async () => {
+    if (!supabase || !profile) {
+      setUnreadNotificationCount(0)
+      return
+    }
+    const { count, error: countError } = await supabase
+      .from('notifications')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', profile.id)
+      .eq('is_read', false)
+
+    if (countError) {
+      console.warn('Unread notification count load failed:', countError.message)
+      return
+    }
+    setUnreadNotificationCount(count || 0)
+  }, [profile?.id])
+
+  useEffect(() => {
+    if (!profile) {
+      setUnreadNotificationCount(0)
+      return
+    }
+    void loadUnreadNotificationCount()
+    const intervalId = window.setInterval(() => {
+      void loadUnreadNotificationCount()
+    }, 20000)
+    return () => window.clearInterval(intervalId)
+  }, [profile?.id, loadUnreadNotificationCount])
+
   const loadNotifications = async () => {
     if (!supabase || !profile) { setError(t.loginRequired); setTab('profile'); return }
     setShowNotifications(true)
     const { data, error: nError } = await supabase.from('notifications').select('id,type,title,message,is_read,created_at').eq('user_id', profile.id).order('created_at', { ascending: false }).limit(30)
-    if (nError) setError(nError.message); else setNotifications(data || [])
+    if (nError) setError(nError.message)
+    else {
+      setNotifications(data || [])
+      await loadUnreadNotificationCount()
+    }
   }
 
   const markNotificationRead = async (id: string) => {
-    if (!supabase) return
-    const { error: nError } = await supabase.from('notifications').update({ is_read: true, read_at: new Date().toISOString() }).eq('id', id)
-    if (nError) setError(nError.message); else setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n))
+    if (!supabase || !profile) return
+    const { error: nError } = await supabase.from('notifications').update({ is_read: true, read_at: new Date().toISOString() }).eq('id', id).eq('user_id', profile.id)
+    if (nError) setError(nError.message)
+    else {
+      setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n))
+      setUnreadNotificationCount(prev => Math.max(0, prev - 1))
+    }
   }
 
   const reviewBusiness = async (businessId: string, status: 'approved' | 'rejected') => {
@@ -977,7 +1016,37 @@ export default function App() {
           <div><b>TETIK<span>.CAR</span></b><small>ТАП. САЛЫШТЫР. САТЫП АЛ.</small></div>
         </div>
         <div className="actions">
-          <button className="icon" aria-label="Notifications" onClick={() => void loadNotifications()}><Bell size={19} /></button>
+          <button
+            className="icon"
+            aria-label={lang === 'ky' ? `Билдирүүлөр${unreadNotificationCount ? `, окулбаганы ${unreadNotificationCount}` : ''}` : `Уведомления${unreadNotificationCount ? `, непрочитанных ${unreadNotificationCount}` : ''}`}
+            onClick={() => void loadNotifications()}
+            style={{ position: 'relative' }}
+          >
+            <Bell size={19} />
+            {unreadNotificationCount > 0 && (
+              <span
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  top: -5,
+                  right: -5,
+                  minWidth: 17,
+                  height: 17,
+                  padding: '0 4px',
+                  borderRadius: 10,
+                  background: '#e53935',
+                  color: '#fff',
+                  fontSize: 10,
+                  fontWeight: 700,
+                  lineHeight: '17px',
+                  textAlign: 'center',
+                  boxSizing: 'border-box'
+                }}
+              >
+                {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
+              </span>
+            )}
+          </button>
           <button className="lang" aria-label={lang === 'ky' ? 'Русский язык' : 'Кыргыз тили'} onClick={() => setLang(lang === 'ky' ? 'ru' : 'ky')}><Languages size={16} />{lang.toUpperCase()}</button>
         </div>
       </header>
