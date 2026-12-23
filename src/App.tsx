@@ -533,7 +533,6 @@ export default function App() {
         if (compatibilityResult.error) throw compatibilityResult.error
       }
       if (productImages.length) {
-      if (productImages.length) {
         if (!productId) throw new Error(lang === 'ky' ? 'Тетиктин ID номери алынган жок.' : 'Не удалось получить ID товара.')
         const imageRows: { product_id: string; image_url: string; sort_order: number }[] = []
         for (let i = 0; i < productImages.length; i++) {
