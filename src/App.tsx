@@ -130,14 +130,6 @@ const text = {
   }
 }
 
-const categories = [
-  { ky: 'Кыймылдаткыч', ru: 'Двигатель' },
-  { ky: 'Тормоз системасы', ru: 'Тормозная система' },
-  { ky: 'Кузов жана оптика', ru: 'Кузов и оптика' },
-  { ky: 'Асма бөлүк', ru: 'Подвеска' },
-  { ky: 'Электрика', ru: 'Электрика' },
-  { ky: 'Башка тетиктер', ru: 'Другие запчасти' }
-]
 
 function telegramApp() {
   return (window as any).Telegram?.WebApp
@@ -242,7 +234,6 @@ export default function App() {
   const [requestBudget, setRequestBudget] = useState('')
 
   const t = text[lang]
-  useEffect(() => { if (business?.id) void loadBusinessRatings([business.id]) }, [business?.id, loadBusinessRatings])
   useEffect(() => { localStorage.setItem('tetik-lang', lang); document.documentElement.lang = lang }, [lang])
   useEffect(() => {
     const urls = productImages.map(file => URL.createObjectURL(file))
@@ -290,6 +281,8 @@ export default function App() {
       console.error('Business ratings load failed:', e)
     }
   }, [])
+
+  useEffect(() => { if (business?.id) void loadBusinessRatings([business.id]) }, [business?.id, loadBusinessRatings])
 
   const ratingText = (businessId?: string | null) => {
     const rating = businessId ? businessRatings[businessId] : undefined
