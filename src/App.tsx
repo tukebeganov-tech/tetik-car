@@ -87,6 +87,7 @@ type OrderRow = {
 }
 
 type CatalogRow = { id: string; name?: string | null; name_ky?: string | null; name_ru?: string | null; parent_id?: string | null; brand_id?: string | null; is_active?: boolean | null }
+type RegionRow = { id: string; code: string; name_ky: string | null; name_ru: string | null; region_type: 'city' | 'region' | string; is_active: boolean | null }
 
 function catalogLabel(row: CatalogRow, lang: Lang) {
   return (lang === 'ky' ? row.name_ky : row.name_ru) || row.name || row.name_ky || row.name_ru || ''
@@ -217,6 +218,8 @@ export default function App() {
   const [vehicleBrands, setVehicleBrands] = useState<CatalogRow[]>([])
   const [vehicleModels, setVehicleModels] = useState<CatalogRow[]>([])
   const [partCategories, setPartCategories] = useState<CatalogRow[]>([])
+  const [regions, setRegions] = useState<RegionRow[]>([])
+  const [searchRegionId, setSearchRegionId] = useState('f819e3a9-a79b-4a92-a5ca-5354e4543c13')
   const [searchBrandId, setSearchBrandId] = useState('')
   const [searchModelId, setSearchModelId] = useState('')
   const [searchYear, setSearchYear] = useState('')
@@ -263,18 +266,21 @@ export default function App() {
 
   const loadCatalog = useCallback(async () => {
     if (!supabase) return
-    const [brandsResult, modelsResult, categoriesResult] = await Promise.all([
+    const [brandsResult, modelsResult, categoriesResult, regionsResult] = await Promise.all([
       supabase.from('vehicle_brands').select('*').eq('is_active', true),
       supabase.from('vehicle_models').select('*'),
-      supabase.from('part_categories').select('*').eq('is_active', true)
+      supabase.from('part_categories').select('*').eq('is_active', true),
+      supabase.from('admin_regions').select('id,code,name_ky,name_ru,region_type,is_active').eq('is_active', true)
     ])
     if (brandsResult.error) throw brandsResult.error
     if (modelsResult.error) throw modelsResult.error
     if (categoriesResult.error) throw categoriesResult.error
+    if (regionsResult.error) console.warn('Regions load failed; using default Osh City:', regionsResult.error)
     const sortRows = (rows: any[]) => [...rows].sort((a, b) => String(a.name_ru || a.name_ky || a.name || '').localeCompare(String(b.name_ru || b.name_ky || b.name || ''), 'ru'))
     setVehicleBrands(sortRows((brandsResult.data || []) as CatalogRow[]))
     setVehicleModels(sortRows((modelsResult.data || []) as CatalogRow[]))
     setPartCategories(sortRows((categoriesResult.data || []) as CatalogRow[]))
+    setRegions(((regionsResult.data || []) as RegionRow[]).sort((a, b) => String(a.name_ru || a.name_ky || '').localeCompare(String(b.name_ru || b.name_ky || ''), 'ru')))
   }, [])
 
   useEffect(() => { void loadCatalog().catch(e => { console.error('Catalog load failed:', e); setError((e as Error).message || t.error) }) }, [loadCatalog])
@@ -636,42 +642,22 @@ export default function App() {
       const selectedCategory = categoryOverride !== undefined
         ? categoryOverride
         : (searchSubcategoryId || searchCategoryId || null)
-
-      // A top-level category must include products assigned to its subcategories.
-      // Query the parent and its direct children, then merge by product id.
-      const categoryIds = selectedCategory
-        ? [
-            selectedCategory,
-            ...partCategories
-              .filter(row => row.parent_id === selectedCategory)
-              .map(row => row.id)
-          ]
-        : [null]
-
-      const results = await Promise.all(categoryIds.map(async categoryId => {
-        const { data, error: rpcError } = await supabase!.rpc('search_products', {
-          p_brand_id: searchBrandId || null,
-          p_model_id: searchModelId || null,
-          p_vehicle_year: searchYear ? Number(searchYear) : null,
-          p_category_id: categoryId,
-          p_query: query.trim() || null,
-          p_condition: condition || null,
-          p_min_price: minPrice ? Number(minPrice) : null,
-          p_max_price: maxPrice ? Number(maxPrice) : null,
-          p_settlement_id: null,
-          p_limit: 50,
-          p_offset: 0
-        })
-        if (rpcError) throw rpcError
-        return (data || []) as Product[]
-      }))
-
-      const unique = new Map<string, Product>()
-      for (const row of results.flat()) {
-        const key = String((row as any).id ?? `${(row as any).business_id}:${(row as any).title}:${(row as any).price}`)
-        if (!unique.has(key)) unique.set(key, row)
-      }
-      const rows = await attachProductPhotos([...unique.values()]) as Product[]
+      const { data, error: rpcError } = await supabase.rpc('search_products_v2', {
+        p_brand_id: searchBrandId || null,
+        p_model_id: searchModelId || null,
+        p_vehicle_year: searchYear ? Number(searchYear) : null,
+        p_category_id: selectedCategory,
+        p_query: query.trim() || null,
+        p_condition: condition || null,
+        p_min_price: minPrice ? Number(minPrice) : null,
+        p_max_price: maxPrice ? Number(maxPrice) : null,
+        p_settlement_id: null,
+        p_region_id: searchRegionId || null,
+        p_limit: 50,
+        p_offset: 0
+      })
+      if (rpcError) throw rpcError
+      const rows = await attachProductPhotos((data || []) as Product[]) as Product[]
       setSearchResults(rows)
       await loadBusinessRatings(rows.map((row: any) => row.business_id))
     } catch (e) {
@@ -1078,7 +1064,7 @@ export default function App() {
       <main>
         {tab === 'home' && (
           <>
-            <button className="location" onClick={() => setTab('search')}><MapPin size={16} />{t.city}<ChevronRight size={16} /></button>
+            <button className="location" onClick={() => setTab('search')}><MapPin size={16} />{(regions.find(r => r.id === searchRegionId)?.[lang === 'ky' ? 'name_ky' : 'name_ru']) || t.city}<ChevronRight size={16} /></button>
             <section className="hero">
               <div><span className="eyebrow">AUTO PARTS MARKETPLACE</span><h1>{t.heroTitle}</h1><p>{t.heroSub}</p></div>
               <CarFront className="car" size={82} />
@@ -1151,7 +1137,12 @@ export default function App() {
               <label className="field-label">{t.searchPlaceholder}</label>
               <input className="full-input" value={query} onChange={e => setQuery(e.target.value)} placeholder={t.searchPlaceholder} />
               <div className="panel-divider" />
-              <label className="field-label">{t.brand}</label>
+              <label className="field-label">{lang === 'ky' ? 'Аймак' : 'Регион'}</label>
+              <select className="full-input" value={searchRegionId} onChange={e => setSearchRegionId(e.target.value)}>
+                <option value="">{lang === 'ky' ? 'Бардык аймактар' : 'Все регионы'}</option>
+                {regions.map(region => <option key={region.id} value={region.id}>{(lang === 'ky' ? region.name_ky : region.name_ru) || region.name_ky || region.name_ru || region.code}</option>)}
+              </select>
+              <label className="field-label form-gap">{t.brand}</label>
               <select className="full-input" value={searchBrandId} onChange={e => { setSearchBrandId(e.target.value); setSearchModelId('') }}>
                 <option value="">{t.all} {t.brand.toLowerCase()}</option>
                 {vehicleBrands.map(row => <option key={row.id} value={row.id}>{catalogLabel(row, lang)}</option>)}
