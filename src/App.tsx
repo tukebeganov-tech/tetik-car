@@ -969,17 +969,39 @@ export default function App() {
             </section>
             <section className="section">
               <div className="heading"><div><span className="kicker">CATALOG</span><h2>{t.categories}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div>
-              <div className="cats" style={{display:'flex',gap:12,overflowX:'auto',overflowY:'hidden',padding:'4px 2px 12px',scrollSnapType:'x mandatory',WebkitOverflowScrolling:'touch'}}>
-                {mainCategories.map(c => {
-                  const label = catalogLabel(c, lang).toLowerCase()
-                  const visual = /аккум|батар|battery/.test(label) ? '🔋' : /аксесс|accessor|салон|interior/.test(label) ? '🚘' : /выхлоп|глушител|exhaust/.test(label) ? '🛠️' : /двигател|мотор|engine/.test(label) ? '⚙️' : /электромоб|электрич|ev/.test(label) ? '🔌' : /кол[её]с|диск|шина|wheel/.test(label) ? '🛞' : /короб|передач|сцеплен|gearbox/.test(label) ? '⚙️' : /кузов|body|свет|фар/.test(label) ? '💡' : /рулев|управлен|steer/.test(label) ? '🛞' : /охлажден|радиатор|cool/.test(label) ? '❄️' : /топлив|fuel/.test(label) ? '⛽' : /тормоз|brake/.test(label) ? '🛑' : /подвес|амортиз|пружин|suspension/.test(label) ? '🔩' : /фильтр|filter/.test(label) ? '🧰' : /генератор|alternator/.test(label) ? '🔧' : '🔧'
-                  return <button className="cat" key={c.id} onClick={() => { setSearchCategoryId(c.id); setSearchSubcategoryId(''); setTab('search') }} style={{flex:'0 0 132px',width:132,minHeight:126,padding:'12px 10px',display:'flex',flexDirection:'column',alignItems:'flex-start',justifyContent:'space-between',gap:9,scrollSnapAlign:'start',borderRadius:18,boxShadow:'0 5px 16px #11182712'}}>
-                    <span className="cat-3d" aria-hidden="true" style={{display:'grid',placeItems:'center',width:66,height:66,minWidth:66,borderRadius:19,background:'linear-gradient(145deg,#344b66,#111b2a)',boxShadow:'inset 2px 2px 5px #71849a,inset -4px -4px 8px #080e18,0 7px 12px #0003',fontSize:35,textShadow:'0 4px 3px #0009',transform:'translateZ(0)'}}>{visual}</span>
-                    <b style={{fontSize:11,lineHeight:1.3,minHeight:28}}>{catalogLabel(c, lang)}</b>
-                    <ChevronRight size={15} style={{alignSelf:'flex-end',marginTop:-22}} />
-                  </button>
-                })}
-              </div>
+<div className="cats" aria-label={lang === 'ky' ? 'Категориялар. Оңго же солго жылдырыңыз' : 'Категории. Листайте вправо или влево'} style={{display:'flex',gap:14,overflowX:'auto',overflowY:'hidden',padding:'6px 4px 16px',scrollSnapType:'x mandatory',WebkitOverflowScrolling:'touch',overscrollBehaviorX:'contain',scrollbarWidth:'none'}}>
+  {mainCategories.map(c => {
+    const label = catalogLabel(c, lang).toLowerCase()
+    const sticker =
+      /аккум|батар|battery/.test(label) ? '🔋' :
+      /аксесс|accessor/.test(label) ? '🚘' :
+      /выхлоп|глушител|exhaust/.test(label) ? '🛠️' :
+      /двигател|мотор|engine/.test(label) ? '⚙️' :
+      /электромоб|электрич|ev/.test(label) ? '🔌' :
+      /кол[её]с|диск|шина|wheel/.test(label) ? '🛞' :
+      /короб|передач|сцеплен|gearbox/.test(label) ? '⚙️' :
+      /кузов|body|свет|фар/.test(label) ? '💡' :
+      /рулев|управлен|steer/.test(label) ? '🛞' :
+      /салон|interior/.test(label) ? '💺' :
+      /охлажден|радиатор|cool/.test(label) ? '❄️' :
+      /топлив|fuel/.test(label) ? '⛽' :
+      /тормоз|brake/.test(label) ? '🛑' :
+      /подвес|амортиз|пружин|suspension/.test(label) ? '🔩' :
+      /фильтр|filter/.test(label) ? '🧰' :
+      /генератор|alternator/.test(label) ? '🔧' : '🔧'
+    return (
+      <button className="cat" key={c.id} onClick={() => {
+        setSearchCategoryId(c.id)
+        setSearchSubcategoryId('')
+        setTab('search')
+      }} style={{position:'relative',flex:'0 0 286px',width:286,minHeight:154,padding:'18px',display:'flex',flexDirection:'row',alignItems:'flex-start',gap:18,scrollSnapAlign:'start',borderRadius:26,background:'linear-gradient(145deg,#ffffff,#f8faf7)',boxShadow:'0 8px 24px #17203312,inset 0 1px 0 #ffffff',textAlign:'left'}}>
+        <span aria-hidden="true" style={{display:'grid',placeItems:'center',flex:'0 0 82px',width:82,height:82,minWidth:82,borderRadius:25,background:'linear-gradient(145deg,#425a78 0%,#18283d 58%,#0c1727 100%)',boxShadow:'inset 3px 3px 7px #9aacc0a8,inset -5px -6px 10px #050b14,0 10px 16px #10182738',fontSize:46,lineHeight:1,textShadow:'0 2px 0 #ffffff66,0 5px 4px #0009',filter:'drop-shadow(0 3px 2px #0002)'}}>{sticker}</span>
+        <b style={{fontSize:17,lineHeight:1.35,fontWeight:750,color:'#202b39',paddingTop:2,flex:1}}>{catalogLabel(c, lang)}</b>
+        <ChevronRight size={20} style={{position:'absolute',right:16,bottom:16,color:'#9aa3ad'}} />
+      </button>
+    )
+  })}
+</div>
             </section>
             <section className="request"><span className="kicker">SMART REQUEST</span><h2>{t.requestTitle}</h2><p>{t.requestSub}</p><button onClick={openRequest}>{t.request}<ArrowRight size={16} /></button></section>
             <section className="section"><div className="heading"><div><span className="kicker">FRESH PARTS</span><h2>{t.latest}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div>
