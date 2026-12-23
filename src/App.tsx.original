@@ -1,0 +1,633 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  ArrowLeft, ArrowRight, Bell, CarFront, Check, ChevronRight, CircleUserRound,
+  Home, Languages, LogOut, MapPin, MessageCircle, Package, Plus, Search,
+  Store, UserRound, X, Wrench, ShieldCheck
+} from 'lucide-react'
+import { supabase } from './lib/supabase'
+
+type Lang = 'ky' | 'ru'
+type Tab = 'home' | 'search' | 'add' | 'offers' | 'profile' | 'shop' | 'admin'
+type Profile = {
+  id: string
+  full_name: string | null
+  phone: string | null
+  telegram_id: string | null
+  language: Lang | null
+  role: string | null
+}
+type Business = {
+  id: string
+  name: string
+  description: string | null
+  phone: string | null
+  address: string | null
+  status: string
+}
+type AdminBusiness = Business & { created_at?: string | null; created_by?: string | null }
+type Product = {
+  id: string
+  title: string
+  description: string | null
+  condition: string
+  price: number
+  currency: string
+  quantity: number
+  oem_number: string | null
+  status: string
+  business_id: string
+  business_name?: string
+}
+
+const text = {
+  ky: {
+    home: 'Башкы', search: 'Издөө', add: 'Жарыя', offers: 'Сунуштар', profile: 'Профиль',
+    city: 'Ош шаары', heroTitle: 'Керектүү тетикти тез тап.', heroSub: 'Дүкөндөрдүн бааларын салыштырып, ылайыктуусун тандаңыз.',
+    searchPlaceholder: 'Тетиктин атын же OEM кодун жазыңыз', searchNow: 'Издөө',
+    categories: 'Категориялар', requestTitle: 'Керектүү тетик табылбай жатабы?', requestSub: 'Суроо-талап жөнөтүп, дүкөндөрдөн сунуш алыңыз.',
+    request: 'Суроо-талап жөнөтүү', latest: 'Жаңы жарыялар', noProducts: 'Азырынча тетик жарыяланган жок.',
+    searchTitle: 'Тетик издөө', brand: 'Марка', model: 'Модель', all: 'Баары', condition: 'Абалы',
+    any: 'Баары', new: 'Жаңы', used: 'Колдонулган', minPrice: 'Баасы мин.', maxPrice: 'Баасы макс.',
+    find: 'Тетиктерди издөө', results: 'Табылган тетиктер', noResults: 'Тетик табылган жок.',
+    addTitle: 'Жаңы жарыя', shopFirst: 'Адегенде дүкөн ачыңыз. Дүкөн текшерилгенден кийин тетик жарыялай аласыз.',
+    openShop: 'Дүкөн ачуу', productTitle: 'Тетиктин аталышы', productDesc: 'Сүрөттөмө', oem: 'OEM номери',
+    productPrice: 'Баасы (сом)', quantity: 'Саны', saveProduct: 'Жарыялоо', shopName: 'Дүкөндүн аталышы',
+    phone: 'Телефон', address: 'Дарек', description: 'Кыскача маалымат', createShop: 'Дүкөн ачууга өтүнмө',
+    shop: 'Менин дүкөнүм', pending: 'Текшерилүүдө', approved: 'Ырасталды', rejected: 'Четке кагылды',
+    noShop: 'Сизде дүкөн жок', shopStatus: 'Дүкөндүн абалы', myProducts: 'Менин жарыяларым',
+    profileTitle: 'Менин профилим', signIn: 'Telegram аркылуу кирүү', signInHint: 'TETIK.CAR тиркемесин Telegram ичинен ачыңыз.',
+    logout: 'Чыгуу', loading: 'Жүктөлүүдө…', loginRequired: 'Улантуу үчүн Telegram аркылуу кириңиз.',
+    telegramOnly: 'Mini App тиркемесин Telegram ичинен ачыңыз.', noConfig: 'Supabase жөндөөлөрү табылган жок.',
+    error: 'Ката кетти', successShop: 'Дүкөн ачууга өтүнмө жөнөтүлдү.', successProduct: 'Тетик жарыяланды.',
+    required: 'Милдеттүү талааларды толтуруңуз.', noOffers: 'Сизге келген сунуштар ушул жерде көрүнөт.',
+    customer: 'Кардар', seller: 'Сатуучу', switchSeller: 'Сатуучу режими', switchCustomer: 'Кардар режими',
+    requestPart: 'Керектүү тетик', requestDesc: 'Кошумча маалымат', budget: 'Бюджет (сом)',
+    sendRequest: 'Суроо-талап жөнөтүү', requestSent: 'Суроо-талап жөнөтүлдү.', myRequests: 'Менин суроо-талаптарым',
+    delivery: 'Жеткирүү бар', logoutConfirm: 'Аккаунттан чыгасызбы?', roleAdmin: 'Администратор',
+    noBusinessYet: 'Дүкөн маалыматтары табылган жок.', open: 'Ачуу', back: 'Артка', admin: 'Админ', adminTitle: 'Администратор панели', pendingShops: 'Текшерүүнү күтүп жаткан дүкөндөр', approve: 'Жактыруу', reject: 'Четке кагуу', noPending: 'Жаңы өтүнмөлөр жок.', approvedNotice: 'Дүкөн жактырылды.', rejectedNotice: 'Дүкөн четке кагылды.'
+  },
+  ru: {
+    home: 'Главная', search: 'Поиск', add: 'Объявить', offers: 'Предложения', profile: 'Профиль',
+    city: 'Город Ош', heroTitle: 'Найдите нужную запчасть.', heroSub: 'Сравнивайте цены магазинов и выбирайте подходящее.',
+    searchPlaceholder: 'Название детали или OEM-код', searchNow: 'Найти',
+    categories: 'Категории', requestTitle: 'Не нашли нужную запчасть?', requestSub: 'Отправьте запрос и получите предложения магазинов.',
+    request: 'Создать запрос', latest: 'Новые объявления', noProducts: 'Пока нет опубликованных запчастей.',
+    searchTitle: 'Поиск запчастей', brand: 'Марка', model: 'Модель', all: 'Все', condition: 'Состояние',
+    any: 'Любое', new: 'Новое', used: 'Б/у', minPrice: 'Цена от', maxPrice: 'Цена до',
+    find: 'Найти запчасти', results: 'Найденные запчасти', noResults: 'Запчасти не найдены.',
+    addTitle: 'Новое объявление', shopFirst: 'Сначала откройте магазин. После проверки магазина вы сможете публиковать запчасти.',
+    openShop: 'Открыть магазин', productTitle: 'Название детали', productDesc: 'Описание', oem: 'OEM-номер',
+    productPrice: 'Цена (сом)', quantity: 'Количество', saveProduct: 'Опубликовать', shopName: 'Название магазина',
+    phone: 'Телефон', address: 'Адрес', description: 'Краткое описание', createShop: 'Отправить заявку на магазин',
+    shop: 'Мой магазин', pending: 'На проверке', approved: 'Подтверждён', rejected: 'Отклонён',
+    noShop: 'У вас пока нет магазина', shopStatus: 'Статус магазина', myProducts: 'Мои объявления',
+    profileTitle: 'Мой профиль', signIn: 'Войти через Telegram', signInHint: 'Откройте TETIK.CAR внутри Telegram.',
+    logout: 'Выйти', loading: 'Загрузка…', loginRequired: 'Войдите через Telegram, чтобы продолжить.',
+    telegramOnly: 'Откройте Mini App внутри Telegram.', noConfig: 'Настройки Supabase не найдены.',
+    error: 'Ошибка', successShop: 'Заявка на магазин отправлена.', successProduct: 'Запчасть опубликована.',
+    required: 'Заполните обязательные поля.', noOffers: 'Входящие предложения появятся здесь.',
+    customer: 'Покупатель', seller: 'Продавец', switchSeller: 'Режим продавца', switchCustomer: 'Режим покупателя',
+    requestPart: 'Какая запчасть нужна?', requestDesc: 'Дополнительная информация', budget: 'Бюджет (сом)',
+    sendRequest: 'Отправить запрос', requestSent: 'Запрос отправлен.', myRequests: 'Мои запросы',
+    delivery: 'Есть доставка', logoutConfirm: 'Выйти из аккаунта?', roleAdmin: 'Администратор',
+    noBusinessYet: 'Данные магазина не найдены.', open: 'Открыть', back: 'Назад', admin: 'Админ', adminTitle: 'Панель администратора', pendingShops: 'Магазины на проверке', approve: 'Одобрить', reject: 'Отклонить', noPending: 'Новых заявок нет.', approvedNotice: 'Магазин одобрен.', rejectedNotice: 'Магазин отклонён.'
+  }
+}
+
+const categories = [
+  { ky: 'Кыймылдаткыч', ru: 'Двигатель' },
+  { ky: 'Тормоз системасы', ru: 'Тормозная система' },
+  { ky: 'Кузов жана оптика', ru: 'Кузов и оптика' },
+  { ky: 'Асма бөлүк', ru: 'Подвеска' },
+  { ky: 'Электрика', ru: 'Электрика' },
+  { ky: 'Башка тетиктер', ru: 'Другие запчасти' }
+]
+
+function telegramApp() {
+  return (window as any).Telegram?.WebApp
+}
+
+export default function App() {
+  const [lang, setLang] = useState<Lang>('ky')
+  const [tab, setTab] = useState<Tab>('home')
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [business, setBusiness] = useState<Business | null>(null)
+  const [products, setProducts] = useState<Product[]>([])
+  const [adminBusinesses, setAdminBusinesses] = useState<AdminBusiness[]>([])
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [mode, setMode] = useState<'customer' | 'seller'>('customer')
+
+  const [query, setQuery] = useState('')
+  const [condition, setCondition] = useState('')
+  const [minPrice, setMinPrice] = useState('')
+  const [maxPrice, setMaxPrice] = useState('')
+  const [searchResults, setSearchResults] = useState<Product[]>([])
+  const [searched, setSearched] = useState(false)
+
+  const [shopName, setShopName] = useState('')
+  const [shopPhone, setShopPhone] = useState('')
+  const [shopAddress, setShopAddress] = useState('')
+  const [shopDescription, setShopDescription] = useState('')
+
+  const [productTitle, setProductTitle] = useState('')
+  const [productDescription, setProductDescription] = useState('')
+  const [productOem, setProductOem] = useState('')
+  const [productPrice, setProductPrice] = useState('')
+  const [productQuantity, setProductQuantity] = useState('1')
+  const [productCondition, setProductCondition] = useState('used')
+
+  const [requestTitle, setRequestTitle] = useState('')
+  const [requestDescription, setRequestDescription] = useState('')
+  const [requestBudget, setRequestBudget] = useState('')
+
+  const t = text[lang]
+
+  const loadData = useCallback(async () => {
+    if (!supabase) return
+    const { data: auth } = await supabase.auth.getUser()
+    const user = auth.user
+    if (!user) {
+      setProfile(null)
+      setBusiness(null)
+      setProducts([])
+      return
+    }
+
+    const { data: profileData, error: profileError } = await supabase
+      .from('profiles')
+      .select('id,full_name,phone,telegram_id,language,role')
+      .eq('id', user.id)
+      .maybeSingle()
+    if (profileError) throw profileError
+    if (profileData) {
+      setProfile(profileData as Profile)
+      if (profileData.language === 'ky' || profileData.language === 'ru') setLang(profileData.language)
+    }
+
+    if (profileData?.role === 'admin') {
+      const { data: adminRows, error: adminError } = await supabase
+        .from('businesses')
+        .select('id,name,description,phone,address,status,created_at,created_by')
+        .eq('status', 'pending')
+        .order('created_at', { ascending: true })
+      if (adminError) throw adminError
+      setAdminBusinesses((adminRows || []) as AdminBusiness[])
+    } else {
+      setAdminBusinesses([])
+    }
+
+    const { data: businessData, error: businessError } = await supabase
+      .from('businesses')
+      .select('id,name,description,phone,address,status')
+      .eq('created_by', user.id)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    if (businessError) throw businessError
+    const shop = businessData as Business | null
+    setBusiness(shop)
+    if (shop) {
+      const { data: productData, error: productError } = await supabase
+        .from('products')
+        .select('id,title,description,condition,price,currency,quantity,oem_number,status,business_id')
+        .eq('business_id', shop.id)
+        .order('created_at', { ascending: false })
+      if (productError) throw productError
+      setProducts((productData || []) as Product[])
+    } else {
+      setProducts([])
+    }
+  }, [])
+
+  const login = useCallback(async () => {
+    setError('')
+    if (!supabase) {
+      setError(t.noConfig)
+      return
+    }
+    const initData = telegramApp()?.initData
+    if (!initData) {
+      setError(t.telegramOnly)
+      return
+    }
+    setBusy(true)
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke('telegram-auth', { body: { initData } })
+      if (invokeError) throw invokeError
+      if (!data?.success || !data?.token_hash) throw new Error(data?.error || t.error)
+      const { error: otpError } = await supabase.auth.verifyOtp({
+        token_hash: data.token_hash,
+        type: data.type || 'magiclink'
+      })
+      if (otpError) throw otpError
+      await loadData()
+    } catch (e) {
+      setError((e as Error).message || t.error)
+    } finally {
+      setBusy(false)
+    }
+  }, [loadData, t.error, t.noConfig, t.telegramOnly])
+
+  useEffect(() => {
+    const tg = telegramApp()
+    tg?.ready?.()
+    tg?.expand?.()
+    let alive = true
+    const init = async () => {
+      try {
+        if (supabase) await loadData()
+        if (alive && supabase) {
+          const { data } = await supabase.auth.getUser()
+          if (!data.user && tg?.initData) await login()
+        }
+      } catch (e) {
+        if (alive) setError((e as Error).message)
+      } finally {
+        if (alive) setLoading(false)
+      }
+    }
+    void init()
+    if (!supabase) return () => { alive = false }
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) {
+        setProfile(null)
+        setBusiness(null)
+        setProducts([])
+      } else {
+        void loadData()
+      }
+    })
+    return () => {
+      alive = false
+      listener.subscription.unsubscribe()
+    }
+  }, [loadData, login])
+
+  const createShop = async () => {
+    setError('')
+    setNotice('')
+    if (!supabase || !profile) {
+      setError(t.loginRequired)
+      return
+    }
+    if (!shopName.trim() || !shopPhone.trim() || !shopAddress.trim()) {
+      setError(t.required)
+      return
+    }
+    setBusy(true)
+    try {
+      const { data: auth } = await supabase.auth.getUser()
+      if (!auth.user) throw new Error(t.loginRequired)
+      const { error: insertError } = await supabase.from('businesses').insert({
+        name: shopName.trim(),
+        phone: shopPhone.trim(),
+        address: shopAddress.trim(),
+        description: shopDescription.trim() || null,
+        created_by: auth.user.id,
+        status: 'pending'
+      })
+      if (insertError) throw insertError
+      setNotice(t.successShop)
+      setShopName('')
+      setShopPhone('')
+      setShopAddress('')
+      setShopDescription('')
+      await loadData()
+      setTab('shop')
+    } catch (e) {
+      setError((e as Error).message || t.error)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const publishProduct = async () => {
+    setError('')
+    setNotice('')
+    if (!supabase || !profile) {
+      setError(t.loginRequired)
+      return
+    }
+    if (!business || business.status !== 'approved') {
+      setError(t.shopFirst)
+      return
+    }
+    if (!productTitle.trim() || !productPrice || Number(productPrice) <= 0 || Number(productQuantity) < 1) {
+      setError(t.required)
+      return
+    }
+    setBusy(true)
+    try {
+      const { error: insertError } = await supabase.from('products').insert({
+        business_id: business.id,
+        title: productTitle.trim(),
+        description: productDescription.trim() || null,
+        oem_number: productOem.trim() || null,
+        condition: productCondition,
+        price: Number(productPrice),
+        currency: 'KGS',
+        quantity: Number(productQuantity),
+        status: 'active'
+      })
+      if (insertError) throw insertError
+      setNotice(t.successProduct)
+      setProductTitle('')
+      setProductDescription('')
+      setProductOem('')
+      setProductPrice('')
+      setProductQuantity('1')
+      await loadData()
+      setTab('shop')
+    } catch (e) {
+      setError((e as Error).message || t.error)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const runSearch = async () => {
+    setError('')
+    setSearched(true)
+    if (!supabase) {
+      setError(t.noConfig)
+      return
+    }
+    if (minPrice && maxPrice && Number(minPrice) > Number(maxPrice)) {
+      setError(t.required)
+      return
+    }
+    setBusy(true)
+    try {
+      const { data, error: rpcError } = await supabase.rpc('search_products', {
+        p_brand_id: null,
+        p_model_id: null,
+        p_vehicle_year: null,
+        p_category_id: null,
+        p_query: query.trim() || null,
+        p_condition: condition || null,
+        p_min_price: minPrice ? Number(minPrice) : null,
+        p_max_price: maxPrice ? Number(maxPrice) : null,
+        p_settlement_id: null,
+        p_limit: 50,
+        p_offset: 0
+      })
+      if (rpcError) throw rpcError
+      setSearchResults((data || []) as Product[])
+    } catch (e) {
+      setError((e as Error).message || t.error)
+      setSearchResults([])
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const sendRequest = async () => {
+    setError('')
+    setNotice('')
+    if (!supabase || !profile) {
+      setError(t.loginRequired)
+      return
+    }
+    if (!requestTitle.trim()) {
+      setError(t.required)
+      return
+    }
+    setBusy(true)
+    try {
+      const { data: auth } = await supabase.auth.getUser()
+      if (!auth.user) throw new Error(t.loginRequired)
+      const { error: insertError } = await supabase.from('requests').insert({
+        customer_id: auth.user.id,
+        part_name: requestTitle.trim(),
+        description: requestDescription.trim() || null,
+        budget: requestBudget ? Number(requestBudget) : null,
+        status: 'open'
+      })
+      if (insertError) throw insertError
+      setNotice(t.requestSent)
+      setRequestTitle('')
+      setRequestDescription('')
+      setRequestBudget('')
+      setTab('offers')
+    } catch (e) {
+      setError((e as Error).message || t.error)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const reviewBusiness = async (businessId: string, status: 'approved' | 'rejected') => {
+    if (!supabase || profile?.role !== 'admin') {
+      setError(lang === 'ky' ? 'Администратор уруксаты талап кылынат.' : 'Требуются права администратора.')
+      return
+    }
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const { error: updateError } = await supabase
+        .from('businesses')
+        .update({ status })
+        .eq('id', businessId)
+      if (updateError) throw updateError
+      setNotice(status === 'approved' ? t.approvedNotice : t.rejectedNotice)
+      await loadData()
+    } catch (e) {
+      setError((e as Error).message || t.error)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const logout = async () => {
+    if (!supabase) return
+    if (!window.confirm(t.logoutConfirm)) return
+    await supabase.auth.signOut()
+    setProfile(null)
+    setBusiness(null)
+    setProducts([])
+  }
+
+  const visibleProducts = useMemo(() => products.filter(p => p.status !== 'deleted'), [products])
+  const nav = [
+    ...(profile?.role === 'admin' ? [{ id: 'admin' as Tab, icon: ShieldCheck, label: t.admin }] : []),
+    { id: 'home' as Tab, icon: Home, label: t.home },
+    { id: 'search' as Tab, icon: Search, label: t.search },
+    { id: 'add' as Tab, icon: Plus, label: t.add },
+    { id: 'offers' as Tab, icon: MessageCircle, label: t.offers },
+    { id: 'profile' as Tab, icon: UserRound, label: t.profile }
+  ]
+
+  const openRequest = () => {
+    setTab('add')
+    setMode('customer')
+  }
+
+  return (
+    <div className="shell">
+      <header className="topbar">
+        <div className="brand">
+          <div className="mark">T</div>
+          <div><b>TETIK<span>.CAR</span></b><small>ТАП. САЛЫШТЫР. САТЫП АЛ.</small></div>
+        </div>
+        <div className="actions">
+          <button className="icon" aria-label="Notifications"><Bell size={19} /></button>
+          <button className="lang" onClick={() => setLang(lang === 'ky' ? 'ru' : 'ky')}><Languages size={16} />{lang.toUpperCase()}</button>
+        </div>
+      </header>
+
+      <main>
+        {tab === 'home' && (
+          <>
+            <button className="location" onClick={() => setTab('search')}><MapPin size={16} />{t.city}<ChevronRight size={16} /></button>
+            <section className="hero">
+              <div><span className="eyebrow">AUTO PARTS MARKETPLACE</span><h1>{t.heroTitle}</h1><p>{t.heroSub}</p></div>
+              <CarFront className="car" size={82} />
+            </section>
+            <section className="searchbox">
+              <div className="searchrow"><Search size={19} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder={t.searchPlaceholder} /><button className="filter" onClick={() => setTab('search')}><Wrench size={18} /></button></div>
+              <button className="primary" onClick={() => { setTab('search'); void runSearch() }}>{t.searchNow}<ArrowRight size={18} /></button>
+            </section>
+            <section className="section">
+              <div className="heading"><div><span className="kicker">CATALOG</span><h2>{t.categories}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div>
+              <div className="cats">{categories.map(c => <button className="cat" key={c.ky} onClick={() => { setQuery(lang === 'ky' ? c.ky : c.ru); setTab('search') }}><span><Wrench size={21} /></span><b>{lang === 'ky' ? c.ky : c.ru}</b><ChevronRight size={15} /></button>)}</div>
+            </section>
+            <section className="request"><span className="kicker">SMART REQUEST</span><h2>{t.requestTitle}</h2><p>{t.requestSub}</p><button onClick={openRequest}>{t.request}<ArrowRight size={16} /></button></section>
+            <section className="section"><div className="heading"><div><span className="kicker">FRESH PARTS</span><h2>{t.latest}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div><div className="empty"><Package size={30} /><b>{t.noProducts}</b></div></section>
+          </>
+        )}
+
+        {tab === 'search' && (
+          <section className="search-page">
+            <div className="profile-title"><span className="kicker">PARTS CATALOG</span><h1>{t.searchTitle}</h1></div>
+            <div className="search-panel">
+              <label className="field-label">{t.searchPlaceholder}</label>
+              <input className="full-input" value={query} onChange={e => setQuery(e.target.value)} placeholder={t.searchPlaceholder} />
+              <div className="panel-divider" />
+              <label className="field-label">{t.condition}</label>
+              <div className="choice-row">
+                <button className={!condition ? 'chosen' : ''} onClick={() => setCondition('')}>{t.any}</button>
+                <button className={condition === 'new' ? 'chosen' : ''} onClick={() => setCondition('new')}>{t.new}</button>
+                <button className={condition === 'used' ? 'chosen' : ''} onClick={() => setCondition('used')}>{t.used}</button>
+              </div>
+              <label className="field-label price-label">{t.minPrice} / {t.maxPrice}</label>
+              <div className="form-grid two">
+                <input className="full-input" inputMode="numeric" value={minPrice} onChange={e => setMinPrice(e.target.value.replace(/[^0-9]/g, ''))} placeholder={t.minPrice} />
+                <input className="full-input" inputMode="numeric" value={maxPrice} onChange={e => setMaxPrice(e.target.value.replace(/[^0-9]/g, ''))} placeholder={t.maxPrice} />
+              </div>
+              <button className="primary search-submit" onClick={() => void runSearch()} disabled={busy}>{busy ? t.loading : t.find}<ArrowRight size={18} /></button>
+            </div>
+            {searched && <h3 className="results-head">{t.results}: {searchResults.length}</h3>}
+            {searchResults.map((p: any) => <article className="product-result" key={p.product_id || p.id}>
+              <div className="result-top"><span>{p.product_condition === 'new' || p.condition === 'new' ? t.new : t.used}</span><b>{Number(p.product_price ?? p.price ?? 0).toLocaleString()} сом</b></div>
+              <h3>{p.product_title || p.title}</h3>
+              {(p.product_oem || p.oem_number) && <small>OEM: {p.product_oem || p.oem_number}</small>}
+              <p>{p.business_name || ''} {p.business_address ? `· ${p.business_address}` : ''}</p>
+            </article>)}
+            {searched && !busy && !searchResults.length && !error && <div className="empty"><Package size={28} /><b>{t.noResults}</b></div>}
+          </section>
+        )}
+
+        {tab === 'add' && (
+          <section className="search-page">
+            <div className="profile-title"><span className="kicker">TETIK.CAR</span><h1>{mode === 'seller' ? t.addTitle : t.request}</h1></div>
+            {profile && <div className="mode-switch"><button className={mode === 'customer' ? 'chosen' : ''} onClick={() => setMode('customer')}>{t.customer}</button><button className={mode === 'seller' ? 'chosen' : ''} onClick={() => setMode('seller')}>{t.seller}</button></div>}
+            {!profile && <div className="profile-card"><p>{t.loginRequired}</p><button className="primary" onClick={() => setTab('profile')}>{t.signIn}</button></div>}
+            {profile && mode === 'seller' && (!business || business.status !== 'approved') && (
+              <div className="profile-card">
+                <h2>{t.openShop}</h2><p>{t.shopFirst}</p>
+                <input className="full-input" value={shopName} onChange={e => setShopName(e.target.value)} placeholder={t.shopName} />
+                <input className="full-input form-gap" value={shopPhone} onChange={e => setShopPhone(e.target.value)} placeholder={t.phone} />
+                <input className="full-input form-gap" value={shopAddress} onChange={e => setShopAddress(e.target.value)} placeholder={t.address} />
+                <textarea className="full-input form-gap" value={shopDescription} onChange={e => setShopDescription(e.target.value)} placeholder={t.description} rows={3} />
+                <button className="primary form-gap" disabled={busy} onClick={() => void createShop()}>{busy ? t.loading : t.createShop}</button>
+              </div>
+            )}
+            {profile && mode === 'seller' && business?.status === 'approved' && (
+              <div className="profile-card">
+                <h2>{t.addTitle}</h2>
+                <input className="full-input" value={productTitle} onChange={e => setProductTitle(e.target.value)} placeholder={t.productTitle} />
+                <input className="full-input form-gap" value={productOem} onChange={e => setProductOem(e.target.value)} placeholder={t.oem} />
+                <textarea className="full-input form-gap" rows={3} value={productDescription} onChange={e => setProductDescription(e.target.value)} placeholder={t.productDesc} />
+                <div className="choice-row form-gap"><button className={productCondition === 'new' ? 'chosen' : ''} onClick={() => setProductCondition('new')}>{t.new}</button><button className={productCondition === 'used' ? 'chosen' : ''} onClick={() => setProductCondition('used')}>{t.used}</button></div>
+                <div className="form-grid form-gap"><input className="full-input" inputMode="numeric" value={productPrice} onChange={e => setProductPrice(e.target.value.replace(/[^0-9]/g, ''))} placeholder={t.productPrice} /><input className="full-input" inputMode="numeric" value={productQuantity} onChange={e => setProductQuantity(e.target.value.replace(/[^0-9]/g, ''))} placeholder={t.quantity} /></div>
+                <button className="primary form-gap" disabled={busy} onClick={() => void publishProduct()}>{busy ? t.loading : t.saveProduct}</button>
+              </div>
+            )}
+            {profile && mode === 'customer' && (
+              <div className="profile-card">
+                <h2>{t.request}</h2>
+                <input className="full-input" value={requestTitle} onChange={e => setRequestTitle(e.target.value)} placeholder={t.requestPart} />
+                <textarea className="full-input form-gap" rows={3} value={requestDescription} onChange={e => setRequestDescription(e.target.value)} placeholder={t.requestDesc} />
+                <input className="full-input form-gap" inputMode="numeric" value={requestBudget} onChange={e => setRequestBudget(e.target.value.replace(/[^0-9]/g, ''))} placeholder={t.budget} />
+                <button className="primary form-gap" disabled={busy} onClick={() => void sendRequest()}>{busy ? t.loading : t.sendRequest}</button>
+              </div>
+            )}
+          </section>
+        )}
+
+        {tab === 'admin' && profile?.role === 'admin' && (
+          <section className="profile-page">
+            <div className="profile-title"><span className="kicker">ADMINISTRATION</span><h1>{t.adminTitle}</h1></div>
+            <div className="profile-card">
+              <div className="profile-avatar"><ShieldCheck size={30} /></div>
+              <h2>{t.pendingShops} ({adminBusinesses.length})</h2>
+              {!adminBusinesses.length && <p>{t.noPending}</p>}
+              {adminBusinesses.map(item => (
+                <article className="product-result" key={item.id}>
+                  <h3>{item.name}</h3>
+                  <div className="profile-line"><span>{t.phone}</span><b>{item.phone || '—'}</b></div>
+                  <div className="profile-line"><span>{t.address}</span><b>{item.address || '—'}</b></div>
+                  {item.description && <p>{item.description}</p>}
+                  <div className="form-grid two form-gap">
+                    <button className="primary" disabled={busy} onClick={() => void reviewBusiness(item.id, 'approved')}>{t.approve}</button>
+                    <button className="secondary-action" disabled={busy} onClick={() => void reviewBusiness(item.id, 'rejected')}>{t.reject}</button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {tab === 'shop' && (
+          <section className="profile-page">
+            <button className="link" onClick={() => setTab('profile')}><ArrowLeft size={15} />{t.back}</button>
+            <div className="profile-title"><span className="kicker">SELLER CABINET</span><h1>{t.shop}</h1></div>
+            {!business && <div className="profile-card"><Store size={28} /><p>{t.noShop}</p><button className="primary" onClick={() => { setMode('seller'); setTab('add') }}>{t.openShop}</button></div>}
+            {business && <div className="profile-card"><div className="profile-avatar"><Store size={30} /></div><h2>{business.name}</h2><div className="profile-line"><span>{t.shopStatus}</span><b>{business.status === 'approved' ? t.approved : business.status === 'rejected' ? t.rejected : t.pending}</b></div><div className="profile-line"><span>{t.phone}</span><b>{business.phone || '—'}</b></div><div className="profile-line"><span>{t.address}</span><b>{business.address || '—'}</b></div><h3>{t.myProducts} ({visibleProducts.length})</h3>{visibleProducts.map(p => <div className="product-result" key={p.id}><div className="result-top"><span>{p.condition === 'new' ? t.new : t.used}</span><b>{Number(p.price).toLocaleString()} сом</b></div><h3>{p.title}</h3>{p.oem_number && <small>OEM: {p.oem_number}</small>}</div>)}{business.status === 'approved' && <button className="primary form-gap" onClick={() => { setMode('seller'); setTab('add') }}><Plus size={17} />{t.addTitle}</button>}</div>}
+          </section>
+        )}
+
+        {tab === 'offers' && (
+          <section className="placeholder-page"><span className="kicker">CUSTOMER & SELLER</span><h1>{t.offers}</h1><p>{t.noOffers}</p></section>
+        )}
+
+        {tab === 'profile' && (
+          <section className="profile-page">
+            <div className="profile-title"><span className="kicker">ACCOUNT</span><h1>{t.profileTitle}</h1></div>
+            {loading && <div className="profile-card">{t.loading}</div>}
+            {!loading && profile && <div className="profile-card">
+              <div className="profile-avatar"><CircleUserRound size={34} /></div>
+              <h2>{profile.full_name || 'TETIK.CAR'}</h2>
+              <div className="profile-line"><span>{t.phone}</span><b>{profile.phone || '—'}</b></div>
+              <div className="profile-line"><span>Telegram ID</span><b>{profile.telegram_id || '—'}</b></div>
+              <div className="mode-switch"><button className={mode === 'customer' ? 'chosen' : ''} onClick={() => setMode('customer')}>{t.customer}</button><button className={mode === 'seller' ? 'chosen' : ''} onClick={() => setMode('seller')}>{t.seller}</button></div>
+              <button className="secondary-action" onClick={() => setTab('shop')}><Store size={17} />{t.shop}<ChevronRight size={16} /></button>
+              <button className="logout" onClick={() => void logout()}><LogOut size={17} />{t.logout}</button>
+            </div>}
+            {!loading && !profile && <div className="profile-card sign-card"><div className="profile-avatar"><CircleUserRound size={34} /></div><h2>{t.signIn}</h2><p>{t.signInHint}</p><button className="primary" disabled={busy} onClick={() => void login()}>{busy ? t.loading : t.signIn}</button></div>}
+          </section>
+        )}
+        {error && <div className="error-box">{error}</div>}
+        {notice && <div className="success-box"><Check size={16} />{notice}<button onClick={() => setNotice('')} aria-label="Close"><X size={15} /></button></div>}
+      </main>
+
+      <nav className="bottom">
+        {nav.map(({ id, icon: Icon, label }) => <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}><span><Icon size={20} /></span><small>{label}</small></button>)}
+      </nav>
+    </div>
+  )
+}
