@@ -88,6 +88,9 @@ type OrderRow = {
 
 type CatalogRow = { id: string; name?: string | null; name_ky?: string | null; name_ru?: string | null; parent_id?: string | null; brand_id?: string | null; is_active?: boolean | null }
 type RegionRow = { id: string; code: string; name_ky: string | null; name_ru: string | null; region_type: 'city' | 'region' | string; is_active: boolean | null }
+type DistrictRow = { id: string; region_id: string; name_ky: string | null; name_ru: string | null; is_active: boolean | null }
+type CommunityRow = { id: string; district_id: string; name_ky: string | null; name_ru: string | null; is_active: boolean | null }
+type SettlementRow = { id: string; community_id: string; name_ky: string | null; name_ru: string | null; settlement_type: string | null; is_active: boolean | null }
 
 function catalogLabel(row: CatalogRow, lang: Lang) {
   return (lang === 'ky' ? row.name_ky : row.name_ru) || row.name || row.name_ky || row.name_ru || ''
@@ -220,6 +223,12 @@ export default function App() {
   const [partCategories, setPartCategories] = useState<CatalogRow[]>([])
   const [regions, setRegions] = useState<RegionRow[]>([])
   const [searchRegionId, setSearchRegionId] = useState('f819e3a9-a79b-4a92-a5ca-5354e4543c13')
+  const [districts, setDistricts] = useState<DistrictRow[]>([])
+  const [communities, setCommunities] = useState<CommunityRow[]>([])
+  const [settlements, setSettlements] = useState<SettlementRow[]>([])
+  const [searchDistrictId, setSearchDistrictId] = useState('')
+  const [searchCommunityId, setSearchCommunityId] = useState('')
+  const [searchSettlementId, setSearchSettlementId] = useState('')
   const [searchBrandId, setSearchBrandId] = useState('')
   const [searchModelId, setSearchModelId] = useState('')
   const [searchYear, setSearchYear] = useState('')
@@ -284,6 +293,55 @@ export default function App() {
   }, [])
 
   useEffect(() => { void loadCatalog().catch(e => { console.error('Catalog load failed:', e); setError((e as Error).message || t.error) }) }, [loadCatalog])
+
+  // Load the geographic hierarchy from Supabase; never hard-code district or village names.
+  useEffect(() => {
+    let cancelled = false
+    setDistricts([]); setCommunities([]); setSettlements([])
+    setSearchDistrictId(''); setSearchCommunityId(''); setSearchSettlementId('')
+    if (!supabase || !searchRegionId) return
+    void supabase.from('districts').select('id,region_id,name_ky,name_ru,is_active')
+      .eq('region_id', searchRegionId).eq('is_active', true)
+      .order(lang === 'ky' ? 'name_ky' : 'name_ru')
+      .then(({ data, error: queryError }) => {
+        if (cancelled) return
+        if (queryError) { console.error('Districts load failed:', queryError); return }
+        setDistricts((data || []) as DistrictRow[])
+      })
+    return () => { cancelled = true }
+  }, [searchRegionId, lang])
+
+  useEffect(() => {
+    let cancelled = false
+    setCommunities([]); setSettlements([])
+    setSearchCommunityId(''); setSearchSettlementId('')
+    if (!supabase || !searchDistrictId) return
+    void supabase.from('rural_communities').select('id,district_id,name_ky,name_ru,is_active')
+      .eq('district_id', searchDistrictId).eq('is_active', true)
+      .order(lang === 'ky' ? 'name_ky' : 'name_ru')
+      .then(({ data, error: queryError }) => {
+        if (cancelled) return
+        if (queryError) { console.error('Communities load failed:', queryError); return }
+        setCommunities((data || []) as CommunityRow[])
+      })
+    return () => { cancelled = true }
+  }, [searchDistrictId, lang])
+
+  useEffect(() => {
+    let cancelled = false
+    setSettlements([]); setSearchSettlementId('')
+    if (!supabase || !searchCommunityId) return
+    void supabase.from('settlements').select('id,community_id,name_ky,name_ru,settlement_type,is_active')
+      .eq('community_id', searchCommunityId).eq('is_active', true)
+      .order(lang === 'ky' ? 'name_ky' : 'name_ru')
+      .then(({ data, error: queryError }) => {
+        if (cancelled) return
+        if (queryError) { console.error('Settlements load failed:', queryError); return }
+        setSettlements((data || []) as SettlementRow[])
+      })
+    return () => { cancelled = true }
+  }, [searchCommunityId, lang])
+
 
   const mainCategories = useMemo(() => partCategories.filter(c => !c.parent_id), [partCategories])
   const searchSubcategories = useMemo(() => partCategories.filter(c => c.parent_id === searchCategoryId), [partCategories, searchCategoryId])
@@ -657,7 +715,21 @@ export default function App() {
         p_offset: 0
       })
       if (rpcError) throw rpcError
-      const rows = await attachProductPhotos((data || []) as Product[]) as Product[]
+      let filteredRows = (data || []) as Product[]
+      // The RPC already filters by region. Apply the selected district/community/settlement
+      // against businesses so existing search_products_v2 signatures remain compatible.
+      if (searchDistrictId || searchCommunityId || searchSettlementId) {
+        let businessQuery = supabase.from('businesses').select('id')
+        if (searchSettlementId) businessQuery = businessQuery.eq('settlement_id', searchSettlementId)
+        else if (searchCommunityId) businessQuery = businessQuery.eq('community_id', searchCommunityId)
+        else if (searchDistrictId) businessQuery = businessQuery.eq('district_id', searchDistrictId)
+        if (searchRegionId) businessQuery = businessQuery.eq('region_id', searchRegionId)
+        const { data: businessRows, error: businessError } = await businessQuery
+        if (businessError) throw businessError
+        const allowedBusinessIds = new Set((businessRows || []).map((row: any) => row.id))
+        filteredRows = filteredRows.filter((row: any) => allowedBusinessIds.has(row.business_id))
+      }
+      const rows = await attachProductPhotos(filteredRows) as Product[]
       setSearchResults(rows)
       await loadBusinessRatings(rows.map((row: any) => row.business_id))
     } catch (e) {
@@ -1075,40 +1147,20 @@ export default function App() {
             </section>
             <section className="section">
               <div className="heading"><div><span className="kicker">CATALOG</span><h2>{t.categories}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div>
-<div className="cats" aria-label={lang === 'ky' ? 'Категориялар. Оңго же солго жылдырыңыз' : 'Категории. Листайте вправо или влево'} style={{display:'flex',flexDirection:'row',flexWrap:'nowrap',alignItems:'center',gap:10,width:'100%',maxWidth:'100%',overflowX:'auto',overflowY:'hidden',padding:'5px 2px 12px',scrollSnapType:'x proximity',WebkitOverflowScrolling:'touch',scrollbarWidth:'none',overscrollBehaviorX:'contain'}}>
-  <button className="cat" onClick={() => { setSearchCategoryId(''); setSearchSubcategoryId(''); setTab('search'); void runSearch(null) }} style={{boxSizing:'border-box',flex:'0 0 auto',minHeight:54,padding:'0 23px',display:'inline-flex',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,whiteSpace:'nowrap',scrollSnapAlign:'start',borderRadius:999,border:!searchCategoryId?'1px solid #2563eb':'1px solid #e4e9ef',background:!searchCategoryId?'linear-gradient(135deg,#3478ee,#1457d9)':'#ffffff',color:!searchCategoryId?'#ffffff':'#64748b',boxShadow:!searchCategoryId?'0 5px 14px #2563eb35':'0 2px 5px #1720330a',fontSize:16,fontWeight:800}}>
+<div className="cats category-text-list" aria-label={lang === 'ky' ? 'Категориялар. Оңго же солго жылдырыңыз' : 'Категории. Листайте вправо или влево'}>
+  <button className={`cat category-text-item ${!searchCategoryId ? 'active' : ''}`} onClick={() => { setSearchCategoryId(''); setSearchSubcategoryId(''); setTab('search'); void runSearch(null) }}>
     {lang === 'ky' ? 'Баары' : 'Все'}
   </button>
   {mainCategories.map(c => {
-    const label = catalogLabel(c, lang).toLowerCase()
-    const stickerKey =
-      /аккум|батар|battery/.test(label) ? 'battery' :
-      /аксесс|accessor|кузов|body/.test(label) ? 'car' :
-      /выхлоп|глушител|exhaust/.test(label) ? 'exhaust' :
-      /двигател|мотор|engine/.test(label) ? 'engine' :
-      /электромоб|электрич|ev/.test(label) ? 'ev' :
-      /кол[её]с|диск|шина|wheel|tire/.test(label) ? 'wheel' :
-      /короб|передач|сцеплен|gearbox|clutch/.test(label) ? 'transmission' :
-      /свет|фар|ламп|light/.test(label) ? 'headlight' :
-      /рулев|управлен|steer/.test(label) ? 'steering' :
-      /салон|interior|сиден/.test(label) ? 'car' :
-      /охлажден|радиатор|cool/.test(label) ? 'radiator' :
-      /топлив|fuel|бензин/.test(label) ? 'fuel' :
-      /тормоз|brake/.test(label) ? 'brakes' :
-      /подвес|амортиз|пружин|suspension/.test(label) ? 'suspension' :
-      /фильтр|filter/.test(label) ? 'filter' :
-      /генератор|alternator/.test(label) ? 'alternator' : 'tools'
-    const sticker = CATEGORY_STICKERS[stickerKey]
     const active = searchCategoryId === c.id
     return (
-      <button className="cat" key={c.id} onClick={() => {
+      <button className={`cat category-text-item ${active ? 'active' : ''}`} key={c.id} onClick={() => {
         setSearchCategoryId(c.id)
         setSearchSubcategoryId('')
         setTab('search')
         void runSearch(c.id)
-      }} style={{boxSizing:'border-box',flex:'0 0 auto',minHeight:58,minWidth:'max-content',maxWidth:300,padding:'7px 16px 7px 12px',display:'inline-flex',flexDirection:'row',flexWrap:'nowrap',alignItems:'center',justifyContent:'center',gap:9,whiteSpace:'nowrap',scrollSnapAlign:'start',borderRadius:999,border:active?'1px solid #2563eb':'1px solid #e4e9ef',background:active?'linear-gradient(135deg,#3478ee,#1457d9)':'#ffffff',color:active?'#ffffff':'#64748b',boxShadow:active?'0 5px 14px #2563eb35':'0 2px 5px #1720330a',fontSize:15,fontWeight:800,overflow:'hidden'}}>
-        <span aria-hidden="true" style={{display:'grid',placeItems:'center',flex:'0 0 34px',width:34,height:34,minWidth:34,borderRadius:11,background:active?'#ffffff22':'linear-gradient(145deg,#f2f6fa,#e0e7ef)',boxShadow:active?'inset 0 1px 2px #ffffff44':'inset 1px 1px 3px #ffffff,0 2px 4px #17203318',overflow:'hidden'}}><img src={sticker} alt="" style={{width:'100%',height:'100%',objectFit:'contain',filter:'drop-shadow(0 2px 2px #0003)'}} /></span>
-        <span style={{display:'block',overflow:'visible',textOverflow:'clip',whiteSpace:'normal',maxWidth:190,lineHeight:1.2,textAlign:'left',overflowWrap:'anywhere'}}>{catalogLabel(c, lang)}</span>
+      }}>
+        {catalogLabel(c, lang)}
       </button>
     )
   })}
@@ -1142,6 +1194,27 @@ export default function App() {
                 <option value="">{lang === 'ky' ? 'Бардык аймактар' : 'Все регионы'}</option>
                 {regions.map(region => <option key={region.id} value={region.id}>{(lang === 'ky' ? region.name_ky : region.name_ru) || region.name_ky || region.name_ru || region.code}</option>)}
               </select>
+              {searchRegionId && districts.length > 0 && <>
+                <label className="field-label form-gap">{lang === 'ky' ? 'Район' : 'Район'}</label>
+                <select className="full-input" value={searchDistrictId} onChange={e => setSearchDistrictId(e.target.value)}>
+                  <option value="">{lang === 'ky' ? 'Бардык райондор' : 'Все районы'}</option>
+                  {districts.map(row => <option key={row.id} value={row.id}>{(lang === 'ky' ? row.name_ky : row.name_ru) || row.name_ky || row.name_ru}</option>)}
+                </select>
+              </>}
+              {searchDistrictId && communities.length > 0 && <>
+                <label className="field-label form-gap">{lang === 'ky' ? 'Айыл аймагы' : 'Сельский округ'}</label>
+                <select className="full-input" value={searchCommunityId} onChange={e => setSearchCommunityId(e.target.value)}>
+                  <option value="">{lang === 'ky' ? 'Бардык айыл аймактары' : 'Все сельские округа'}</option>
+                  {communities.map(row => <option key={row.id} value={row.id}>{(lang === 'ky' ? row.name_ky : row.name_ru) || row.name_ky || row.name_ru}</option>)}
+                </select>
+              </>}
+              {searchCommunityId && settlements.length > 0 && <>
+                <label className="field-label form-gap">{lang === 'ky' ? 'Калктуу конуш' : 'Населённый пункт'}</label>
+                <select className="full-input" value={searchSettlementId} onChange={e => setSearchSettlementId(e.target.value)}>
+                  <option value="">{lang === 'ky' ? 'Бардык калктуу конуштар' : 'Все населённые пункты'}</option>
+                  {settlements.map(row => <option key={row.id} value={row.id}>{(lang === 'ky' ? row.name_ky : row.name_ru) || row.name_ky || row.name_ru}</option>)}
+                </select>
+              </>}
               <label className="field-label form-gap">{t.brand}</label>
               <select className="full-input" value={searchBrandId} onChange={e => { setSearchBrandId(e.target.value); setSearchModelId('') }}>
                 <option value="">{t.all} {t.brand.toLowerCase()}</option>
