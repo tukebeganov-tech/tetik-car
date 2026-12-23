@@ -118,3 +118,9 @@ html{background:#f5f6f8;scroll-behavior:smooth}body{color:var(--tc-ink);-webkit-
 @media(min-width:600px){.product-detail-backdrop,.notification-backdrop{align-items:center}.product-detail-sheet,.notification-sheet{max-height:86dvh}.product-detail-gallery img{flex-basis:48%;height:250px}.product-photo{height:220px}.offers-page{padding-bottom:35px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 .admin-shop-card{margin-top:10px}.order-card{margin-top:12px}.sign-card{text-align:center}.sign-card .profile-avatar{margin-left:auto;margin-right:auto}
+
+/* TETIK.CAR: category labels must remain fully readable on narrow phones. */
+.cats[aria-label] { scrollbar-width: none; }
+.cats[aria-label]::-webkit-scrollbar { display: none; }
+.cats[aria-label] .cat { flex: 0 0 auto; width: auto; min-height: 58px; height: auto; }
+.cats[aria-label] .cat > span:last-child { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }

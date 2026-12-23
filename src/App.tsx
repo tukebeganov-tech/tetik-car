@@ -620,7 +620,7 @@ export default function App() {
     }
   }
 
-  const runSearch = async () => {
+  const runSearch = async (categoryOverride?: string | null) => {
     setError('')
     setSearched(true)
     if (!supabase) {
@@ -637,7 +637,7 @@ export default function App() {
         p_brand_id: searchBrandId || null,
         p_model_id: searchModelId || null,
         p_vehicle_year: searchYear ? Number(searchYear) : null,
-        p_category_id: searchSubcategoryId || searchCategoryId || null,
+        p_category_id: categoryOverride !== undefined ? categoryOverride : (searchSubcategoryId || searchCategoryId || null),
         p_query: query.trim() || null,
         p_condition: condition || null,
         p_min_price: minPrice ? Number(minPrice) : null,
@@ -1066,7 +1066,7 @@ export default function App() {
             <section className="section">
               <div className="heading"><div><span className="kicker">CATALOG</span><h2>{t.categories}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div>
 <div className="cats" aria-label={lang === 'ky' ? 'Категориялар. Оңго же солго жылдырыңыз' : 'Категории. Листайте вправо или влево'} style={{display:'flex',flexDirection:'row',flexWrap:'nowrap',alignItems:'center',gap:10,width:'100%',maxWidth:'100%',overflowX:'auto',overflowY:'hidden',padding:'5px 2px 12px',scrollSnapType:'x proximity',WebkitOverflowScrolling:'touch',scrollbarWidth:'none',overscrollBehaviorX:'contain'}}>
-  <button className="cat" onClick={() => { setSearchCategoryId(''); setSearchSubcategoryId(''); setTab('search') }} style={{boxSizing:'border-box',flex:'0 0 auto',minHeight:54,padding:'0 23px',display:'inline-flex',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,whiteSpace:'nowrap',scrollSnapAlign:'start',borderRadius:999,border:!searchCategoryId?'1px solid #2563eb':'1px solid #e4e9ef',background:!searchCategoryId?'linear-gradient(135deg,#3478ee,#1457d9)':'#ffffff',color:!searchCategoryId?'#ffffff':'#64748b',boxShadow:!searchCategoryId?'0 5px 14px #2563eb35':'0 2px 5px #1720330a',fontSize:16,fontWeight:800}}>
+  <button className="cat" onClick={() => { setSearchCategoryId(''); setSearchSubcategoryId(''); setTab('search'); void runSearch(null) }} style={{boxSizing:'border-box',flex:'0 0 auto',minHeight:54,padding:'0 23px',display:'inline-flex',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,whiteSpace:'nowrap',scrollSnapAlign:'start',borderRadius:999,border:!searchCategoryId?'1px solid #2563eb':'1px solid #e4e9ef',background:!searchCategoryId?'linear-gradient(135deg,#3478ee,#1457d9)':'#ffffff',color:!searchCategoryId?'#ffffff':'#64748b',boxShadow:!searchCategoryId?'0 5px 14px #2563eb35':'0 2px 5px #1720330a',fontSize:16,fontWeight:800}}>
     {lang === 'ky' ? 'Баары' : 'Все'}
   </button>
   {mainCategories.map(c => {
@@ -1095,9 +1095,10 @@ export default function App() {
         setSearchCategoryId(c.id)
         setSearchSubcategoryId('')
         setTab('search')
-      }} style={{boxSizing:'border-box',flex:'0 0 auto',minHeight:54,minWidth:0,maxWidth:260,padding:'5px 20px 5px 12px',display:'inline-flex',flexDirection:'row',flexWrap:'nowrap',alignItems:'center',justifyContent:'center',gap:9,whiteSpace:'nowrap',scrollSnapAlign:'start',borderRadius:999,border:active?'1px solid #2563eb':'1px solid #e4e9ef',background:active?'linear-gradient(135deg,#3478ee,#1457d9)':'#ffffff',color:active?'#ffffff':'#64748b',boxShadow:active?'0 5px 14px #2563eb35':'0 2px 5px #1720330a',fontSize:15,fontWeight:800,overflow:'hidden'}}>
+        void runSearch(c.id)
+      }} style={{boxSizing:'border-box',flex:'0 0 auto',minHeight:58,minWidth:'max-content',maxWidth:300,padding:'7px 16px 7px 12px',display:'inline-flex',flexDirection:'row',flexWrap:'nowrap',alignItems:'center',justifyContent:'center',gap:9,whiteSpace:'nowrap',scrollSnapAlign:'start',borderRadius:999,border:active?'1px solid #2563eb':'1px solid #e4e9ef',background:active?'linear-gradient(135deg,#3478ee,#1457d9)':'#ffffff',color:active?'#ffffff':'#64748b',boxShadow:active?'0 5px 14px #2563eb35':'0 2px 5px #1720330a',fontSize:15,fontWeight:800,overflow:'hidden'}}>
         <span aria-hidden="true" style={{display:'grid',placeItems:'center',flex:'0 0 34px',width:34,height:34,minWidth:34,borderRadius:11,background:active?'#ffffff22':'linear-gradient(145deg,#f2f6fa,#e0e7ef)',boxShadow:active?'inset 0 1px 2px #ffffff44':'inset 1px 1px 3px #ffffff,0 2px 4px #17203318',overflow:'hidden'}}><img src={sticker} alt="" style={{width:'100%',height:'100%',objectFit:'contain',filter:'drop-shadow(0 2px 2px #0003)'}} /></span>
-        <span style={{overflow:'hidden',textOverflow:'ellipsis'}}>{catalogLabel(c, lang)}</span>
+        <span style={{display:'block',overflow:'visible',textOverflow:'clip',whiteSpace:'normal',maxWidth:190,lineHeight:1.2,textAlign:'left',overflowWrap:'anywhere'}}>{catalogLabel(c, lang)}</span>
       </button>
     )
   })}
