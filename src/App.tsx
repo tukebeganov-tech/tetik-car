@@ -724,6 +724,14 @@ export default function App() {
 
   useEffect(() => { if (tab === 'offers') void loadOffersData() }, [tab, loadOffersData])
 
+  // Keep the seller's open-request inbox fresh while it is on screen.
+  // The 15-second refresh works even when Supabase Realtime is not enabled.
+  useEffect(() => {
+    if (tab !== 'offers' || mode !== 'seller' || business?.status !== 'approved' || !supabase) return
+    const timer = window.setInterval(() => { void loadOffersData() }, 15000)
+    return () => window.clearInterval(timer)
+  }, [tab, mode, business?.status, loadOffersData])
+
   const sendOffer = async (request: PartRequest) => {
     if (!supabase || !profile || !business || business.status !== 'approved') { setError(t.shopFirst); return }
     const draft = offerDrafts[request.id] || { price: '', condition: 'used', description: '', delivery: false, warranty: '0' }
@@ -988,7 +996,7 @@ export default function App() {
             </section>
             <section className="section">
               <div className="heading"><div><span className="kicker">CATALOG</span><h2>{t.categories}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div>
-<div className="cats category-chips" aria-label={lang === 'ky' ? 'Категориялар. Оңго же солго жылдырыңыз' : 'Категории. Листайте вправо или влево'} style={{display:'flex',flexDirection:'row',flexWrap:'nowrap',alignItems:'center',gap:10,width:'100%',maxWidth:'100%',overflowX:'auto',overflowY:'hidden',padding:'5px 2px 12px',scrollSnapType:'x proximity',WebkitOverflowScrolling:'touch',scrollbarWidth:'none',overscrollBehaviorX:'contain'}}>
+<div className="cats" aria-label={lang === 'ky' ? 'Категориялар. Оңго же солго жылдырыңыз' : 'Категории. Листайте вправо или влево'} style={{display:'flex',flexDirection:'row',flexWrap:'nowrap',alignItems:'center',gap:10,width:'100%',maxWidth:'100%',overflowX:'auto',overflowY:'hidden',padding:'5px 2px 12px',scrollSnapType:'x proximity',WebkitOverflowScrolling:'touch',scrollbarWidth:'none',overscrollBehaviorX:'contain'}}>
   <button className="cat" onClick={() => { setSearchCategoryId(''); setSearchSubcategoryId(''); setTab('search') }} style={{boxSizing:'border-box',flex:'0 0 auto',minHeight:54,padding:'0 23px',display:'inline-flex',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,whiteSpace:'nowrap',scrollSnapAlign:'start',borderRadius:999,border:!searchCategoryId?'1px solid #2563eb':'1px solid #e4e9ef',background:!searchCategoryId?'linear-gradient(135deg,#3478ee,#1457d9)':'#ffffff',color:!searchCategoryId?'#ffffff':'#64748b',boxShadow:!searchCategoryId?'0 5px 14px #2563eb35':'0 2px 5px #1720330a',fontSize:16,fontWeight:800}}>
     {lang === 'ky' ? 'Баары' : 'Все'}
   </button>
