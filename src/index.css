@@ -278,3 +278,50 @@
 .product-detail-sheet>h3{font-size:14px;margin:14px 0 6px}.product-detail-description{font-size:13px;line-height:1.55;color:#566273;white-space:pre-wrap}
 .product-detail-seller{background:#f6f8fa;border-radius:14px;padding:14px;margin-top:16px;font-size:13px}.product-detail-seller p{color:#687384;margin:7px 0 12px}
 .product-detail-call{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;width:100%;box-sizing:border-box}
+
+/* TETIK.CAR — vertical 3D category cards */
+.cats {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+.cat {
+  width: 100% !important;
+  min-height: 112px !important;
+  padding: 12px 14px !important;
+  display: grid !important;
+  grid-template-columns: 104px minmax(0,1fr) 20px !important;
+  gap: 14px !important;
+  border: 1px solid #edf0e8 !important;
+  border-radius: 20px !important;
+  background: linear-gradient(110deg,#fff 0%,#fbfcf8 100%) !important;
+  box-shadow: 0 5px 18px rgba(25,38,18,.045) !important;
+  color: #263142 !important;
+  text-align: left !important;
+}
+.cat .cat-visual {
+  width: 104px !important;
+  height: 86px !important;
+  border-radius: 15px !important;
+  background: radial-gradient(circle at 50% 45%,#fff 0%,#f3f6eb 72%) !important;
+  display: grid !important;
+  place-items: center !important;
+  overflow: hidden !important;
+}
+.cat .cat-visual img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+.cat b {
+  font-size: 14px !important;
+  line-height: 1.35 !important;
+  font-weight: 800 !important;
+}
+.cat > svg { justify-self: end; }
+@media (min-width: 600px) {
+  .cats { max-width: 680px; }
+  .cat { min-height: 126px !important; grid-template-columns: 120px minmax(0,1fr) 20px !important; }
+  .cat .cat-visual { width:120px !important; height:100px !important; }
+}
