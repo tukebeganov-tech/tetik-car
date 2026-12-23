@@ -633,21 +633,45 @@ export default function App() {
     }
     setBusy(true)
     try {
-      const { data, error: rpcError } = await supabase.rpc('search_products', {
-        p_brand_id: searchBrandId || null,
-        p_model_id: searchModelId || null,
-        p_vehicle_year: searchYear ? Number(searchYear) : null,
-        p_category_id: categoryOverride !== undefined ? categoryOverride : (searchSubcategoryId || searchCategoryId || null),
-        p_query: query.trim() || null,
-        p_condition: condition || null,
-        p_min_price: minPrice ? Number(minPrice) : null,
-        p_max_price: maxPrice ? Number(maxPrice) : null,
-        p_settlement_id: null,
-        p_limit: 50,
-        p_offset: 0
-      })
-      if (rpcError) throw rpcError
-      const rows = await attachProductPhotos(data || []) as Product[]
+      const selectedCategory = categoryOverride !== undefined
+        ? categoryOverride
+        : (searchSubcategoryId || searchCategoryId || null)
+
+      // A top-level category must include products assigned to its subcategories.
+      // Query the parent and its direct children, then merge by product id.
+      const categoryIds = selectedCategory
+        ? [
+            selectedCategory,
+            ...partCategories
+              .filter(row => row.parent_id === selectedCategory)
+              .map(row => row.id)
+          ]
+        : [null]
+
+      const results = await Promise.all(categoryIds.map(async categoryId => {
+        const { data, error: rpcError } = await supabase!.rpc('search_products', {
+          p_brand_id: searchBrandId || null,
+          p_model_id: searchModelId || null,
+          p_vehicle_year: searchYear ? Number(searchYear) : null,
+          p_category_id: categoryId,
+          p_query: query.trim() || null,
+          p_condition: condition || null,
+          p_min_price: minPrice ? Number(minPrice) : null,
+          p_max_price: maxPrice ? Number(maxPrice) : null,
+          p_settlement_id: null,
+          p_limit: 50,
+          p_offset: 0
+        })
+        if (rpcError) throw rpcError
+        return (data || []) as Product[]
+      }))
+
+      const unique = new Map<string, Product>()
+      for (const row of results.flat()) {
+        const key = String((row as any).id ?? `${(row as any).business_id}:${(row as any).title}:${(row as any).price}`)
+        if (!unique.has(key)) unique.set(key, row)
+      }
+      const rows = await attachProductPhotos([...unique.values()]) as Product[]
       setSearchResults(rows)
       await loadBusinessRatings(rows.map((row: any) => row.business_id))
     } catch (e) {

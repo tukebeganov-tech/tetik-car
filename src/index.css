@@ -124,3 +124,17 @@ html{background:#f5f6f8;scroll-behavior:smooth}body{color:var(--tc-ink);-webkit-
 .cats[aria-label]::-webkit-scrollbar { display: none; }
 .cats[aria-label] .cat { flex: 0 0 auto; width: auto; min-height: 58px; height: auto; }
 .cats[aria-label] .cat > span:last-child { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+
+/* Stable mobile layout and readable category chips */
+html { min-width: 320px; background: #f5f6f8; }
+body { min-width: 320px; margin: 0; color: #111827; background: #f5f6f8; }
+#root { min-height: 100vh; }
+button, input, select, textarea { font-family: inherit; }
+.cats[aria-label] { display:flex; flex-wrap:nowrap; align-items:center; gap:10px; width:100%; max-width:100%; overflow-x:auto; overflow-y:hidden; padding:5px 2px 12px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.cats[aria-label]::-webkit-scrollbar { display:none; }
+.cats[aria-label] .cat { flex:0 0 auto; width:max-content; max-width:min(290px,82vw); min-height:58px; height:auto; white-space:normal; }
+.cats[aria-label] .cat > span:last-child { display:block; min-width:0; max-width:210px; white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; line-height:1.2; }
+@media (max-width:420px) {
+  .cats[aria-label] .cat { max-width:78vw; }
+  .cats[aria-label] .cat > span:last-child { max-width:175px; }
+}
