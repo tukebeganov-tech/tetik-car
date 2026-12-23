@@ -1,0 +1,21 @@
+TETIK.CAR reference workflow migration
+
+Existing Supabase collections mapped to existing tables:
+- shops -> businesses
+- seller_parts -> products
+- replies -> offers
+- profile -> profiles
+- requests -> requests
+- orders -> orders
+- notifications -> notifications
+
+New workflow tables added by the migration:
+- cars, favorites, cart_items, price_watches, stock_watches
+- stock_moves, shop_settings, masters, master_reviews, app_settings
+
+IMPORTANT:
+- This is an additive migration. It does not drop or rewrite existing tables or rows.
+- Review it against the live schema before running, especially the assumption that profiles.id
+  references the authenticated user's UUID and that business_members is the membership table.
+- This migration does not yet wire the React UI to these tables. That is the next implementation
+  step, along with mapping the reference app's exact workflows to the current Supabase schema.
