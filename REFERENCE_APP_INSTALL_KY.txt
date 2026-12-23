@@ -1,0 +1,9 @@
+TETIK.CAR — reference app integration
+
+1) Supabase SQL Editor'ге supabase/migrations/202612240002_reference_app_records.sql файлынын мазмунун көчүрүп Run кылыңыз.
+2) GitHub репозиторийдин root папкасына архивдеги tetik-car-main папкасынын ичиндеги файлдарды жүктөңүз (же ошол папканын ичиндегилерди repo root'ко көчүрүңүз).
+3) Cloudflare Pages build command: npm run build.
+4) Environment variables: VITE_SUPABASE_URL жана VITE_SUPABASE_ANON_KEY.
+5) Telegram Mini App үчүн учурдагы Supabase Edge Function telegram-auth иштеп турушу керек.
+
+Эскертүү: UI жана workflow reference HTMLден көчүрүлдү. Бул версия reference'тин коллекциялык маалымат моделин app_records аркылуу сактайт; азыркы relational products/businesses/orders таблицаларынан эски маалыматтарды автоматтык көчүрүү бул патчка кирбейт. Ошондуктан учурдагы relational маалыматтарга bridge/migration кийинки этапта керек. Тиркеме локалдык build менен текшерилген жок: бул чөйрөдө npm install убакыт чегине жетип токтоду.
