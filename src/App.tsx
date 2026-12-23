@@ -988,7 +988,7 @@ export default function App() {
             </section>
             <section className="section">
               <div className="heading"><div><span className="kicker">CATALOG</span><h2>{t.categories}</h2></div><button className="link" onClick={() => setTab('search')}>{t.all}<ChevronRight size={15} /></button></div>
-<div className="cats" aria-label={lang === 'ky' ? 'Категориялар' : 'Категории'} style={{display:'flex',gap:10,overflowX:'auto',overflowY:'hidden',padding:'4px 2px 10px',scrollSnapType:'x mandatory',WebkitOverflowScrolling:'touch',scrollbarWidth:'none'}}>
+<div className="cats" aria-label={lang === 'ky' ? 'Категориялар. Оңго же солго жылдырыңыз' : 'Категории. Листайте вправо или влево'} style={{display:'flex',flexDirection:'row',flexWrap:'nowrap',alignItems:'stretch',gap:10,width:'100%',maxWidth:'100%',overflowX:'auto',overflowY:'hidden',padding:'4px 2px 12px',scrollSnapType:'x mandatory',WebkitOverflowScrolling:'touch',scrollbarWidth:'none',overscrollBehaviorX:'contain'}}>
   {mainCategories.map(c => {
     const label = catalogLabel(c, lang).toLowerCase()
     const stickerKey =
@@ -1014,9 +1014,9 @@ export default function App() {
         setSearchCategoryId(c.id)
         setSearchSubcategoryId('')
         setTab('search')
-      }} style={{flex:'0 0 112px',width:112,minHeight:104,padding:'10px 7px',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:7,scrollSnapAlign:'start',borderRadius:18,background:'linear-gradient(145deg,#ffffff,#f4f7f5)',boxShadow:'0 4px 12px #17203312,inset 0 1px 0 #ffffff',textAlign:'center'}}>
-        <span aria-hidden="true" style={{display:'grid',placeItems:'center',width:66,height:66,minWidth:66,borderRadius:18,background:'linear-gradient(145deg,#eaf0f6,#cbd5e1)',boxShadow:'inset 2px 2px 5px #ffffff,inset -3px -4px 7px #9aa8b8,0 5px 10px #17203320',overflow:'hidden'}}><img src={sticker} alt="" style={{width:'100%',height:'100%',objectFit:'contain',filter:'drop-shadow(0 5px 4px #0003)'}} /></span>
-        <b style={{fontSize:11,lineHeight:1.2,fontWeight:700,color:'#202b39',width:'100%',display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{catalogLabel(c, lang)}</b>
+      }} style={{boxSizing:'border-box',flex:'0 0 174px',width:174,minWidth:174,maxWidth:174,height:104,minHeight:104,padding:'12px 10px',display:'flex',flexDirection:'row',flexWrap:'nowrap',alignItems:'center',justifyContent:'flex-start',gap:10,scrollSnapAlign:'start',borderRadius:18,background:'linear-gradient(145deg,#ffffff,#f4f7f5)',boxShadow:'0 4px 12px #17203312,inset 0 1px 0 #ffffff',textAlign:'left',overflow:'hidden'}}>
+        <span aria-hidden="true" style={{display:'grid',placeItems:'center',flex:'0 0 62px',width:62,height:62,minWidth:62,maxWidth:62,borderRadius:16,background:'linear-gradient(145deg,#eaf0f6,#cbd5e1)',boxShadow:'inset 2px 2px 5px #ffffff,inset -3px -4px 7px #9aa8b8,0 5px 10px #17203320',overflow:'hidden'}}><img src={sticker} alt="" style={{width:'100%',height:'100%',objectFit:'contain',filter:'drop-shadow(0 5px 4px #0003)'}} /></span>
+        <b style={{fontSize:11,lineHeight:1.25,fontWeight:800,color:'#202b39',flex:'1 1 auto',minWidth:0,display:'-webkit-box',WebkitLineClamp:3,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{catalogLabel(c, lang)}</b>
       </button>
     )
   })}
