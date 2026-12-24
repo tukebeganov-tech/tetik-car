@@ -58,7 +58,7 @@ import {
   WifiOff,
   Globe
 } from "lucide-react";
-import { jsxDEV, Fragment } from "react/jsx-dev-runtime";
+import { jsxDEV, Fragment } from "./jsx-dev-runtime-shim";
 import { supabase } from "./lib/supabase";
 var engineImg = "/images/engineImg.webp";
 var discImg = "/images/discImg.webp";
@@ -533,7 +533,7 @@ function App() {
   const [oDays, setODays] = useState("0");
   const [oComment, setOComment] = useState("");
   const [replyFor, setReplyFor] = useState("");
-  const [rShop, setRShop] = useState(SELLERS[0].name);
+  const [rShop, setRShop] = useState(SELLERS[0]?.name || "");
   const [rPrice, setRPrice] = useState("");
   const [rDays, setRDays] = useState("0");
   const [rKind, setRKind] = useState("analog");
