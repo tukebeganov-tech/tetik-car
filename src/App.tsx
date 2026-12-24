@@ -58,7 +58,7 @@ import {
   WifiOff,
   Globe
 } from "lucide-react";
-import { jsxDEV, Fragment } from "./jsx-dev-runtime-shim";
+import { jsxDEV, Fragment } from "react/jsx-dev-runtime";
 import { supabase } from "./lib/supabase";
 var engineImg = "/images/engineImg.webp";
 var discImg = "/images/discImg.webp";
