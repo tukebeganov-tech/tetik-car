@@ -392,20 +392,31 @@ function decodeVin(vin) {
   const hit = WMI.find(([p]) => v.startsWith(p));
   return { brand: hit ? hit[1] : "—", year: YEAR_CH[v[9]] ? String(YEAR_CH[v[9]]) : "—" };
 }
+let tetikAuthInFlight = null;
 async function ensureTetikAuth() {
-  if (!supabase) throw new Error("Supabase VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY жөндөөлөрү жок.");
-  const { data: current } = await supabase.auth.getUser();
-  if (current.user) return current.user;
-  const initData = window.Telegram?.WebApp?.initData;
-  if (!initData) throw new Error("TETIK.CAR Mini App тиркемесин Telegram ичинен ачыңыз.");
-  const { data, error } = await supabase.functions.invoke("telegram-auth", { body: { initData } });
-  if (error) throw error;
-  if (!data?.success || !data?.token_hash) throw new Error(data?.error || "Telegram авторизациясы ишке ашкан жок.");
-  const { error: otpError } = await supabase.auth.verifyOtp({ token_hash: data.token_hash, type: data.type || "magiclink" });
-  if (otpError) throw otpError;
-  const { data: signed } = await supabase.auth.getUser();
-  if (!signed.user) throw new Error("Supabase сессиясы түзүлгөн жок.");
-  return signed.user;
+  if (tetikAuthInFlight) return tetikAuthInFlight;
+  tetikAuthInFlight = (async () => {
+    if (!supabase) throw new Error("Supabase VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY жөндөөлөрү жок.");
+    const initData = window.Telegram?.WebApp?.initData;
+    if (!initData) {
+      const { data: current } = await supabase.auth.getUser();
+      if (current.user?.app_metadata?.telegram_auth === true && typeof current.user.app_metadata?.is_admin === "boolean") return current.user;
+      throw new Error("TETIK.CAR Mini App тиркемесин Telegram ичинен ачыңыз.");
+    }
+    const { data: current } = await supabase.auth.getUser();
+    // Refresh role claims when the current session predates the server-side Telegram role setup.
+    if (current.user?.app_metadata?.telegram_auth === true && typeof current.user.app_metadata?.is_admin === "boolean") return current.user;
+    const { data, error } = await supabase.functions.invoke("telegram-auth", { body: { initData } });
+    if (error) throw error;
+    if (!data?.success || !data?.token_hash) throw new Error(data?.error || "Telegram авторизациясы ишке ашкан жок.");
+    const { error: otpError } = await supabase.auth.verifyOtp({ token_hash: data.token_hash, type: data.type || "magiclink" });
+    if (otpError) throw otpError;
+    const { data: signed } = await supabase.auth.getUser();
+    if (!signed.user) throw new Error("Supabase сессиясы түзүлгөн жок.");
+    return signed.user;
+  })();
+  try { return await tetikAuthInFlight; }
+  finally { tetikAuthInFlight = null; }
 }
 async function api(action, args) {
   if (!supabase) throw new Error("Supabase конфигурациясы табылган жок.");
@@ -435,6 +446,7 @@ async function api(action, args) {
 }
 var uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 function App() {
+  const [isAdmin, setIsAdmin] = useState(false);
   const [lang, setLang] = useState("ru");
   const L = (ru, kg) => lang === "ru" ? ru : kg;
   const [view, setView] = useState("home");
@@ -718,6 +730,18 @@ function App() {
     const ok = await loadAll();
     showToast(ok ? L("Данные обновлены из базы ✓", "Маалымат базадан жаңырды ✓") : L("Не удалось обновить — показаны сохранённые данные", "Жаңыртуу болгон жок — сакталган маалымат көрсөтүлүүдө"));
   }
+  useEffect(() => {
+    let alive = true;
+    ensureTetikAuth().then((user) => {
+      if (!alive) return;
+      const admin = user.app_metadata?.is_admin === true;
+      setIsAdmin(admin);
+      if (admin) setSub("admin");
+    }).catch((error) => {
+      console.warn("TETIK.CAR auth bootstrap:", error);
+    });
+    return () => { alive = false; };
+  }, []);
   useEffect(() => {
     loadAllRef.current();
     const onOnline = () => {
@@ -6164,91 +6188,10 @@ function App() {
                   newBotCount ? ` · ${L("боттон жаңы", "боттон жаңы")}: ${newBotCount}` : ""
                 ]
               }, undefined, true, undefined, this),
-              /* @__PURE__ */ jsxDEV("div", {
-                className: "bg-[#0e1621] rounded-2xl p-3.5 space-y-2",
-                children: [
-                  /* @__PURE__ */ jsxDEV("p", {
-                    className: "font-extrabold text-white flex flex-wrap items-center gap-2",
-                    children: [
-                      /* @__PURE__ */ jsxDEV(Send, {
-                        size: 17,
-                        className: "text-[#37aee2]"
-                      }, undefined, false, undefined, this),
-                      "Telegram ботко туташуу",
-                      /* @__PURE__ */ jsxDEV("span", {
-                        className: `text-[11px] font-black px-2.5 py-1 rounded-full ${viewShop.tgConnected ? "bg-[#e2f5ec] text-[var(--green)]" : "bg-[#fde8e8] text-[var(--red)]"}`,
-                        children: viewShop.tgConnected ? "Туташкан ✓" : "Туташкан эмес"
-                      }, undefined, false, undefined, this)
-                    ]
-                  }, undefined, true, undefined, this),
-                  /* @__PURE__ */ jsxDEV("p", {
-                    className: "text-xs text-white/75",
-                    children: L("Только подключённые продавцы получают запросы покупателей через бота и могут сразу открыть запрос и отправить предложение.", "Ботко туташкан сатуучулар гана кардарлардын суроосун бот менен алып, дароо ачып сунуш жөнөтө алат.")
-                  }, undefined, false, undefined, this),
-                  viewShop.tgConnected && /* @__PURE__ */ jsxDEV("p", {
-                    className: "text-xs font-bold text-[#7db3d9] [overflow-wrap:anywhere]",
-                    children: [
-                      L("Привязанный чат", "Байланган чат"),
-                      ": ",
-                      viewShop.tgChat || viewShop.telegram || `seller_${viewShop.key}`
-                    ]
-                  }, undefined, true, undefined, this),
-                  /* @__PURE__ */ jsxDEV("input", {
-                    value: tgUser,
-                    onChange: (e) => setTgUser(e.target.value),
-                    placeholder: "Telegram username: @username",
-                    className: "w-full rounded-xl px-3 py-3 outline-none",
-                    "aria-label": "Telegram username"
-                  }, undefined, false, undefined, this),
-                  /* @__PURE__ */ jsxDEV("div", {
-                    className: "flex gap-2",
-                    children: [
-                      /* @__PURE__ */ jsxDEV("a", {
-                        href: `https://t.me/${botUsername}?start=seller_${viewShop.key}`,
-                        target: "_blank",
-                        rel: "noopener noreferrer",
-                        className: "flex-1 py-3 rounded-xl bg-[#229ed9] text-white font-extrabold text-center inline-flex items-center justify-center gap-1.5",
-                        children: [
-                          /* @__PURE__ */ jsxDEV(Send, {
-                            size: 16
-                          }, undefined, false, undefined, this),
-                          "Ботту ачуу"
-                        ]
-                      }, undefined, true, undefined, this),
-                      !viewShop.tgConnected ? /* @__PURE__ */ jsxDEV("button", {
-                        type: "button",
-                        onClick: () => {
-                          const u = tgUser.trim();
-                          if (u && !/^@?[A-Za-z0-9_]{4,}$/.test(u)) {
-                            showToast(L("Telegram username: @ и минимум 4 символа", "Telegram username: @ жана кеминде 4 белги"));
-                            return;
-                          }
-                          saveShopPatch(viewShop, { telegram: u, tgConnected: true, tgChat: u || `seller_${viewShop.key}` });
-                        },
-                        className: "flex-1 py-3 rounded-xl bg-[var(--green)] text-white font-extrabold",
-                        children: "Туташтым"
-                      }, undefined, false, undefined, this) : /* @__PURE__ */ jsxDEV("button", {
-                        type: "button",
-                        onClick: () => saveShopPatch(viewShop, { tgConnected: false, tgChat: "" }),
-                        className: "flex-1 py-3 rounded-xl bg-white/15 text-white font-extrabold",
-                        children: L("Отключить бота", "Ботту өчүрүү")
-                      }, undefined, false, undefined, this)
-                    ]
-                  }, undefined, true, undefined, this),
-                  /* @__PURE__ */ jsxDEV("p", {
-                    className: "text-[11px] text-white/60 [overflow-wrap:anywhere]",
-                    children: [
-                      "https://t.me/",
-                      botUsername,
-                      "?start=seller_",
-                      viewShop.key
-                    ]
-                  }, undefined, true, undefined, this)
-                ]
-              }, undefined, true, undefined, this),
+              /* Telegram connection is automatic from the authenticated Telegram Mini App session. */
               /* @__PURE__ */ jsxDEV("p", {
                 className: "font-extrabold pt-1",
-                children: L("Часы работы, возврат и Telegram", "Иш сааттары, кайтаруу жана Telegram")
+                children: L("Часы работы и возврат", "Иш сааттары жана кайтаруу")
               }, undefined, false, undefined, this),
               /* @__PURE__ */ jsxDEV("p", {
                 children: [
@@ -9185,7 +9128,7 @@ function App() {
                 children: L("Пока пусто — нажмите ♥ на карточке детали", "Азырынча бош — тетик карточкасындагы ♥ басыңыз")
               }, undefined, false, undefined, this)
             ]
-          }, undefined, true, undefined, this) : sub === "reqSent" ? reqSentPage() : sub === "sellerReq" ? sellerReqPage() : sub === "send" ? sendPage() : sub === "garage" ? garagePage() : sub === "part" && openPart ? partPage(openPart) : sub === "checkout" ? checkoutPage() : sub === "seller" ? sellerPage() : sub === "admin" ? adminPage() : sub === "orders" ? /* @__PURE__ */ jsxDEV("div", {
+          }, undefined, true, undefined, this) : sub === "reqSent" ? reqSentPage() : sub === "sellerReq" ? sellerReqPage() : sub === "send" ? sendPage() : sub === "garage" ? garagePage() : sub === "part" && openPart ? partPage(openPart) : sub === "checkout" ? checkoutPage() : sub === "seller" ? sellerPage() : sub === "admin" && isAdmin ? adminPage() : sub === "admin" ? null : sub === "orders" ? /* @__PURE__ */ jsxDEV("div", {
             className: "space-y-3",
             children: [
               backBtn(L("Мои заказы", "Менин заказдарым")),
@@ -9774,7 +9717,7 @@ function App() {
                 { icon: MessageSquarePlus, label: L("Мои запросы", "Менин суроолорум"), hint: `${requests.length}`, act: () => go("request") },
                 { icon: Store, label: shops.length ? L("Кабинет продавца", "Сатуучу кабинети") : L("Стать продавцом", "Сатуучу болуу"), hint: newBotCount ? `${L("Жаңы", "Жаңы")}: ${newBotCount}` : shops.length && shops[shops.length - 1].pro ? "PRO" : "", act: () => setSub("seller") },
                 { icon: BarChart3, label: L("Админ", "Админ"), hint: "", act: () => setSub("admin") }
-              ].map((row) => /* @__PURE__ */ jsxDEV("button", {
+              ].filter((row) => row.label !== L("Админ", "Админ") || isAdmin).map((row) => /* @__PURE__ */ jsxDEV("button", {
                 type: "button",
                 onClick: row.act,
                 className: "w-full bg-[var(--surface)] rounded-2xl p-4 shadow-sm flex items-center gap-3 text-left active:scale-[0.99] transition",
