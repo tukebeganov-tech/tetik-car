@@ -403,9 +403,7 @@ async function ensureTetikAuth() {
       if (current.user?.app_metadata?.telegram_auth === true && typeof current.user.app_metadata?.is_admin === "boolean") return current.user;
       throw new Error("TETIK.CAR Mini App тиркемесин Telegram ичинен ачыңыз.");
     }
-    const { data: current } = await supabase.auth.getUser();
-    // Refresh role claims when the current session predates the server-side Telegram role setup.
-    if (current.user?.app_metadata?.telegram_auth === true && typeof current.user.app_metadata?.is_admin === "boolean") return current.user;
+    // Telegram initData серверде ар бир ачылганда текшерилет: эски сессиядагы роль колдонулбайт.
     const { data, error } = await supabase.functions.invoke("telegram-auth", { body: { initData } });
     if (error) throw error;
     if (!data?.success || !data?.token_hash) throw new Error(data?.error || "Telegram авторизациясы ишке ашкан жок.");
@@ -6266,16 +6264,8 @@ function App() {
                   }, undefined, false, undefined, this)
                 ]
               }, undefined, true, undefined, this),
-              /* @__PURE__ */ jsxDEV("input", {
-                value: tgUser,
-                onChange: (e) => setTgUser(e.target.value),
-                placeholder: "Telegram username: @username",
-                className: inp
-              }, undefined, false, undefined, this),
-              /* @__PURE__ */ jsxDEV("p", {
-                className: "text-xs font-bold text-[var(--muted)]",
-                children: L("Уведомления внутри приложения работают сейчас. В Telegram они придут после подключения бота.", "Билдирүүлөр азыр тиркеменин ичинде иштейт. Telegramга бот туташкандан кийин келет.")
-              }, undefined, false, undefined, this),
+              /* @__PURE__ */
+              /* @__PURE__ */
               /* @__PURE__ */ jsxDEV("div", {
                 className: "flex gap-2",
                 children: [
@@ -6295,19 +6285,7 @@ function App() {
                     className: "flex-1 py-3 rounded-xl bg-[var(--primary)] text-white font-extrabold",
                     children: L("Сохранить настройки магазина", "Дүкөн жөндөөлөрүн сактоо")
                   }, undefined, false, undefined, this),
-                  /* @__PURE__ */ jsxDEV("a", {
-                    href: botUrl,
-                    target: "_blank",
-                    rel: "noopener noreferrer",
-                    className: "flex-1 py-3 rounded-xl bg-[#229ed9] text-white font-extrabold text-center inline-flex items-center justify-center gap-1.5",
-                    children: [
-                      /* @__PURE__ */ jsxDEV(Send, {
-                        size: 16
-                      }, undefined, false, undefined, this),
-                      "Ботко туташуу"
-                    ]
-                  }, undefined, true, undefined, this)
-                ]
+                  /* @__PURE__ */]
               }, undefined, true, undefined, this),
               /* @__PURE__ */ jsxDEV("p", {
                 className: "font-extrabold pt-1",
@@ -6476,100 +6454,7 @@ function App() {
           (() => {
             const botReqs = sortedRequests.filter((r) => (r.tgSentTo || []).includes(viewShop.key));
             const fresh = botReqs.filter((r) => reqStatusFor(r, viewShop) === "sent").length;
-            return /* @__PURE__ */ jsxDEV("div", {
-              className: "space-y-2",
-              children: [
-                /* @__PURE__ */ jsxDEV("h3", {
-                  className: "font-extrabold flex flex-wrap items-center gap-2",
-                  children: [
-                    "Боттон келген запростор (",
-                    botReqs.length,
-                    ")",
-                    fresh > 0 && /* @__PURE__ */ jsxDEV("span", {
-                      className: "text-[11px] font-black bg-[var(--red)] text-white px-2.5 py-1 rounded-full",
-                      children: [
-                        L("Жаңы", "Жаңы"),
-                        ": ",
-                        fresh
-                      ]
-                    }, undefined, true, undefined, this)
-                  ]
-                }, undefined, true, undefined, this),
-                !viewShop.tgConnected && /* @__PURE__ */ jsxDEV("p", {
-                  className: "bg-[#fff6dd] rounded-2xl p-3.5 text-sm font-bold",
-                  children: L("Бот не подключён — запросы ботом не приходят. Подключите выше: «Ботту ачуу» → «Туташтым».", "Бот туташа элек — суроолор бот менен келбейт. Жогорудан туташыңыз: «Ботту ачуу» → «Туташтым».")
-                }, undefined, false, undefined, this),
-                viewShop.tgConnected && botReqs.length === 0 && /* @__PURE__ */ jsxDEV("p", {
-                  className: "bg-[var(--surface)] rounded-2xl p-4 text-center text-[var(--muted)] shadow-sm",
-                  children: L("Запросов из бота пока нет", "Боттон запрос азырынча жок")
-                }, undefined, false, undefined, this),
-                botReqs.map((r) => {
-                  const st = reqStatusFor(r, viewShop);
-                  return /* @__PURE__ */ jsxDEV("button", {
-                    type: "button",
-                    onClick: () => openSellerReq(r, viewShop.key),
-                    className: `w-full text-left bg-[var(--surface)] rounded-2xl p-3 shadow-sm border-2 ${st === "sent" ? "border-[#229ed9]" : "border-transparent"}`,
-                    children: /* @__PURE__ */ jsxDEV("span", {
-                      className: "flex items-center gap-3",
-                      children: [
-                        /* @__PURE__ */ jsxDEV("img", {
-                          src: PHOTOS[r.photoId && PHOTOS[r.photoId] ? r.photoId : inferPhotoId(r.partName)],
-                          alt: r.partName,
-                          loading: "lazy",
-                          className: "w-20 aspect-[4/3] object-contain bg-white rounded-xl border border-[var(--line)] shrink-0"
-                        }, undefined, false, undefined, this),
-                        /* @__PURE__ */ jsxDEV("span", {
-                          className: "flex-1 min-w-0",
-                          children: [
-                            /* @__PURE__ */ jsxDEV("span", {
-                              className: "flex flex-wrap items-center gap-1.5 font-extrabold [overflow-wrap:anywhere]",
-                              children: [
-                                st === "sent" && /* @__PURE__ */ jsxDEV("span", {
-                                  className: "w-2.5 h-2.5 rounded-full bg-[var(--red)] shrink-0"
-                                }, undefined, false, undefined, this),
-                                r.partName,
-                                st === "sent" && /* @__PURE__ */ jsxDEV("span", {
-                                  className: "text-[10px] font-black bg-[var(--red)] text-white px-2 py-0.5 rounded-full",
-                                  children: "Жаңы"
-                                }, undefined, false, undefined, this),
-                                urgentActive(r) && /* @__PURE__ */ jsxDEV("span", {
-                                  className: "text-[10px] font-black bg-[#f76707] text-white px-2 py-0.5 rounded-full",
-                                  children: "\uD83D\uDD25 СРОЧНО"
-                                }, undefined, false, undefined, this)
-                              ]
-                            }, undefined, true, undefined, this),
-                            /* @__PURE__ */ jsxDEV("span", {
-                              className: "block text-xs text-[var(--muted)] [overflow-wrap:anywhere]",
-                              children: [
-                                r.carLabel,
-                                " · ",
-                                r.city || "Ош",
-                                " · ",
-                                r.created
-                              ]
-                            }, undefined, true, undefined, this),
-                            /* @__PURE__ */ jsxDEV("span", {
-                              className: "block text-xs font-bold mt-0.5",
-                              children: [
-                                reqStatusLabel(st),
-                                " · ",
-                                L("предложений", "сунуш"),
-                                ": ",
-                                replies.filter((x) => x.requestId === r.id).length
-                              ]
-                            }, undefined, true, undefined, this)
-                          ]
-                        }, undefined, true, undefined, this),
-                        /* @__PURE__ */ jsxDEV("span", {
-                          className: "shrink-0 px-3 py-2.5 rounded-xl bg-[#229ed9] text-white text-sm font-extrabold",
-                          children: "Запросту ачуу"
-                        }, undefined, false, undefined, this)
-                      ]
-                    }, undefined, true, undefined, this)
-                  }, r.id, false, undefined, this);
-                })
-              ]
-            }, undefined, true, undefined, this);
+            return /* @__PURE__ */;
           })(),
           /* @__PURE__ */ jsxDEV("h3", {
             className: "font-extrabold",
@@ -8091,50 +7976,9 @@ function App() {
               className: "text-xs font-bold text-[#ffd8a8] bg-white/10 rounded-xl px-3 py-2.5",
               children: L("Загрузка фото с телефона пока недоступна: база приложения хранит только записи, не файлы. Поэтому в объявлениях, запросах и предложениях показывается 3D сүрөт, үлгү по подкатегории.", "Телефондон сүрөт жүктөө азыр жеткиликсиз: тиркеменин базасы файлдарды эмес, жазууларды гана сактайт. Ошондуктан жарнама, суроо жана сунуштарда подкатегория боюнча 3D сүрөт, үлгү көрсөтүлөт.")
             }, undefined, false, undefined, this),
-            /* @__PURE__ */ jsxDEV("label", {
-              className: "block text-xs font-bold text-white/70 uppercase tracking-wide",
-              children: "Telegram бот username"
-            }, undefined, false, undefined, this),
-            /* @__PURE__ */ jsxDEV("div", {
-              className: "flex gap-2",
-              children: [
-                /* @__PURE__ */ jsxDEV("input", {
-                  value: botUserDraft || botUsername,
-                  onChange: (e) => setBotUserDraft(e.target.value.replace(/^@/, "")),
-                  placeholder: "tetik_car_bot",
-                  className: "flex-1 min-w-0 rounded-xl px-3 py-3 text-[var(--ink)] outline-none",
-                  "aria-label": "Telegram бот username"
-                }, undefined, false, undefined, this),
-                /* @__PURE__ */ jsxDEV("button", {
-                  type: "button",
-                  onClick: saveBotUsername,
-                  className: "px-4 rounded-xl bg-[#229ed9] text-white font-extrabold shrink-0",
-                  children: L("Сохранить", "Сактоо")
-                }, undefined, false, undefined, this)
-              ]
-            }, undefined, true, undefined, this),
-            /* @__PURE__ */ jsxDEV("ol", {
-              className: "text-sm text-white/85 space-y-1 list-decimal list-inside",
-              children: [
-                /* @__PURE__ */ jsxDEV("li", {
-                  children: [
-                    "Бот атын жаз — жогоруга username киргизип «Сактоо» басыңыз (азыр: @",
-                    botUsername,
-                    ")."
-                  ]
-                }, undefined, true, undefined, this),
-                /* @__PURE__ */ jsxDEV("li", {
-                  children: [
-                    "Мини-аппты ботко туташтыр: BotFather → /mybots → @",
-                    botUsername,
-                    " → Bot Settings → Menu Button → ушул тиркеменин шилтемесин коюңуз."
-                  ]
-                }, undefined, true, undefined, this),
-                /* @__PURE__ */ jsxDEV("li", {
-                  children: L("Ту же ссылку отправьте продавцам и покупателям — данные у всех общие из базы.", "Ошол эле шилтемени сатуучуларга жана кардарларга жөнөтүңүз — маалымат баарына базадан жалпы.")
-                }, undefined, false, undefined, this)
-              ]
-            }, undefined, true, undefined, this),
+            /* @__PURE__ */
+            /* @__PURE__ */
+            /* @__PURE__ */
             /* @__PURE__ */ jsxDEV("button", {
               type: "button",
               disabled: refreshing,
@@ -8242,265 +8086,8 @@ function App() {
             }, undefined, false, undefined, this)
           ]
         }, undefined, true, undefined, this),
-        /* @__PURE__ */ jsxDEV("div", {
-          className: "bg-[#0e1621] rounded-2xl p-4 shadow-sm space-y-2",
-          children: [
-            /* @__PURE__ */ jsxDEV("h3", {
-              className: "font-extrabold text-white flex items-center gap-2",
-              children: [
-                /* @__PURE__ */ jsxDEV(Send, {
-                  size: 17,
-                  className: "text-[#37aee2]"
-                }, undefined, false, undefined, this),
-                "Telegram бот ",
-                L("настройки", "жөндөөлөрү")
-              ]
-            }, undefined, true, undefined, this),
-            /* @__PURE__ */ jsxDEV("p", {
-              className: "text-xs font-bold text-[#ffd8a8] bg-white/10 rounded-xl px-3 py-2.5",
-              children: "Чыныгы жөнөтүү үчүн BotFatherдан бот ачып токенди серверге коюу керек, бул экранда агым толук даяр."
-            }, undefined, false, undefined, this),
-            /* @__PURE__ */ jsxDEV("label", {
-              className: "block text-xs font-bold text-white/70 uppercase tracking-wide",
-              children: "Bot username"
-            }, undefined, false, undefined, this),
-            /* @__PURE__ */ jsxDEV("div", {
-              className: "flex gap-2",
-              children: [
-                /* @__PURE__ */ jsxDEV("input", {
-                  value: botUserDraft || botUsername,
-                  onChange: (e) => setBotUserDraft(e.target.value.replace(/^@/, "")),
-                  placeholder: "tetik_car_bot",
-                  className: "flex-1 min-w-0 rounded-xl px-3 py-3 outline-none",
-                  "aria-label": "Bot username"
-                }, undefined, false, undefined, this),
-                /* @__PURE__ */ jsxDEV("button", {
-                  type: "button",
-                  onClick: async () => {
-                    const u = (botUserDraft || botUsername).trim().replace(/^@/, "");
-                    if (!/^[A-Za-z0-9_]{4,}$/.test(u)) {
-                      showToast(L("Username бота: буквы, цифры, _ (минимум 4)", "Бот username: тамга, цифра, _ (кеминде 4)"));
-                      return;
-                    }
-                    const url = `https://t.me/${u}`;
-                    const ex = appSettings.find((x) => x.key === "bot");
-                    if (ex) {
-                      setAppSettings((prev) => prev.map((x) => x.id === ex.id ? { ...x, url } : x));
-                      await replaceRec("app_settings", ex.id, { key: "bot", url });
-                    } else {
-                      const id = await createRec("app_settings", { key: "bot", url });
-                      setAppSettings((prev) => [...prev, { id, key: "bot", url }]);
-                    }
-                    setBotUrlDraft(url);
-                    showToast(L("Username бота сохранён ✓", "Бот username сакталды ✓"));
-                  },
-                  className: "px-4 rounded-xl bg-[#229ed9] text-white font-extrabold shrink-0",
-                  children: L("Сохранить", "Сактоо")
-                }, undefined, false, undefined, this)
-              ]
-            }, undefined, true, undefined, this),
-            /* @__PURE__ */ jsxDEV("label", {
-              className: "block text-xs font-bold text-white/70 uppercase tracking-wide",
-              children: "Bot token"
-            }, undefined, false, undefined, this),
-            /* @__PURE__ */ jsxDEV("input", {
-              type: "password",
-              value: botTokenDraft,
-              onChange: (e) => setBotTokenDraft(e.target.value),
-              placeholder: "••••••••••••••••••••",
-              autoComplete: "off",
-              className: "w-full rounded-xl px-3 py-3 outline-none",
-              "aria-label": "Bot token"
-            }, undefined, false, undefined, this),
-            /* @__PURE__ */ jsxDEV("p", {
-              className: "text-[11px] text-white/60",
-              children: L("Токен хранится только на сервере и здесь не сохраняется — вставьте его в серверную настройку бота. Поле выше только показывает маску.", "Токен серверде гана сакталат жана бул жерде сакталбайт — аны боттун сервер жөндөөсүнө коюңуз.")
-            }, undefined, false, undefined, this),
-            /* @__PURE__ */ jsxDEV("button", {
-              type: "button",
-              onClick: () => {
-                setBotTokenDraft("");
-                showToast(L("Токен не сохранён в приложении — он нужен только на сервере", "Токен тиркемеде сакталган жок — ал серверде гана керек"));
-              },
-              className: "w-full py-2.5 rounded-xl bg-white/15 text-white font-extrabold text-sm",
-              children: L("Проверить поле токена (не сохраняется)", "Токен талаасын текшерүү (сакталбайт)")
-            }, undefined, false, undefined, this),
-            /* @__PURE__ */ jsxDEV("p", {
-              className: "text-xs text-white/70 [overflow-wrap:anywhere]",
-              children: [
-                L("Сейчас", "Азыр"),
-                ": @",
-                botUsername,
-                " · ",
-                botUrl,
-                " · deep link: startapp=request_<id>"
-              ]
-            }, undefined, true, undefined, this),
-            /* @__PURE__ */ jsxDEV("div", {
-              className: "grid grid-cols-2 gap-2 text-center",
-              children: [
-                /* @__PURE__ */ jsxDEV("div", {
-                  className: "bg-white/10 rounded-xl p-3",
-                  children: [
-                    /* @__PURE__ */ jsxDEV("p", {
-                      className: "font-display font-bold text-[#37aee2]",
-                      children: tgConnectedShops.length
-                    }, undefined, false, undefined, this),
-                    /* @__PURE__ */ jsxDEV("p", {
-                      className: "text-[11px] font-bold text-white/70",
-                      children: [
-                        "Туташкан ",
-                        L("продавцов", "сатуучу")
-                      ]
-                    }, undefined, true, undefined, this)
-                  ]
-                }, undefined, true, undefined, this),
-                /* @__PURE__ */ jsxDEV("div", {
-                  className: "bg-white/10 rounded-xl p-3",
-                  children: [
-                    /* @__PURE__ */ jsxDEV("p", {
-                      className: "font-display font-bold text-[#ff8787]",
-                      children: allShops.filter((s) => s.enabled && !s.tgConnected).length
-                    }, undefined, false, undefined, this),
-                    /* @__PURE__ */ jsxDEV("p", {
-                      className: "text-[11px] font-bold text-white/70",
-                      children: "Туташкан эмес"
-                    }, undefined, false, undefined, this)
-                  ]
-                }, undefined, true, undefined, this)
-              ]
-            }, undefined, true, undefined, this),
-            /* @__PURE__ */ jsxDEV("p", {
-              className: "text-xs font-extrabold text-[#8ce8b0]",
-              children: "Туташкан:"
-            }, undefined, false, undefined, this),
-            tgConnectedShops.length === 0 && /* @__PURE__ */ jsxDEV("p", {
-              className: "text-xs text-white/60",
-              children: L("Пока никто не подключён", "Азырынча эч ким туташа элек")
-            }, undefined, false, undefined, this),
-            tgConnectedShops.map((s) => /* @__PURE__ */ jsxDEV("button", {
-              type: "button",
-              onClick: () => {
-                setSellerViewKey(s.key);
-                setSub("seller");
-                window.scrollTo({ top: 0 });
-              },
-              className: "w-full text-left bg-white/10 rounded-xl px-3 py-2.5 text-white",
-              children: [
-                /* @__PURE__ */ jsxDEV("span", {
-                  className: "font-bold text-sm [overflow-wrap:anywhere]",
-                  children: [
-                    "✓ ",
-                    s.name
-                  ]
-                }, undefined, true, undefined, this),
-                /* @__PURE__ */ jsxDEV("span", {
-                  className: "block text-[11px] text-white/60 [overflow-wrap:anywhere]",
-                  children: [
-                    s.city,
-                    " · ",
-                    s.tgChat || s.telegram || `seller_${s.key}`
-                  ]
-                }, undefined, true, undefined, this)
-              ]
-            }, s.key, true, undefined, this)),
-            /* @__PURE__ */ jsxDEV("p", {
-              className: "text-xs font-extrabold text-[#ff8787]",
-              children: [
-                "Туташкан эмес (",
-                L("запросы ботом не получают", "бот менен суроо албайт"),
-                "):"
-              ]
-            }, undefined, true, undefined, this),
-            allShops.filter((s) => s.enabled && !s.tgConnected).map((s) => /* @__PURE__ */ jsxDEV("button", {
-              type: "button",
-              onClick: () => {
-                setSellerViewKey(s.key);
-                setSub("seller");
-                window.scrollTo({ top: 0 });
-              },
-              className: "w-full text-left bg-white/10 rounded-xl px-3 py-2.5 text-white",
-              children: [
-                /* @__PURE__ */ jsxDEV("span", {
-                  className: "font-bold text-sm [overflow-wrap:anywhere]",
-                  children: s.name
-                }, undefined, false, undefined, this),
-                /* @__PURE__ */ jsxDEV("span", {
-                  className: "block text-[11px] text-white/60 [overflow-wrap:anywhere]",
-                  children: [
-                    s.city,
-                    ", ",
-                    s.address,
-                    " · ",
-                    L("открыть кабинет продавца", "сатуучу кабинетин ачуу")
-                  ]
-                }, undefined, true, undefined, this)
-              ]
-            }, s.key, true, undefined, this))
-          ]
-        }, undefined, true, undefined, this),
-        /* @__PURE__ */ jsxDEV("div", {
-          className: "bg-[var(--surface)] rounded-2xl p-4 shadow-sm space-y-2",
-          children: [
-            /* @__PURE__ */ jsxDEV("h3", {
-              className: "font-extrabold",
-              children: [
-                L("Журнал отправок запросов ботом", "Бот менен жөнөтүү журналы"),
-                " (",
-                requests.length,
-                ")"
-              ]
-            }, undefined, true, undefined, this),
-            requests.length === 0 && /* @__PURE__ */ jsxDEV("p", {
-              className: "text-sm text-[var(--muted)]",
-              children: L("Запросов пока нет", "Азырынча суроо жок")
-            }, undefined, false, undefined, this),
-            requests.map((r) => /* @__PURE__ */ jsxDEV("button", {
-              type: "button",
-              onClick: () => {
-                setSelReqId(r.id);
-                setSub("reqDetail");
-                window.scrollTo({ top: 0 });
-              },
-              className: "w-full text-left bg-[var(--surface2)] rounded-xl px-3 py-2.5",
-              children: [
-                /* @__PURE__ */ jsxDEV("span", {
-                  className: "font-extrabold text-sm [overflow-wrap:anywhere]",
-                  children: [
-                    r.partName,
-                    urgentActive(r) ? " \uD83D\uDD25" : ""
-                  ]
-                }, undefined, true, undefined, this),
-                /* @__PURE__ */ jsxDEV("span", {
-                  className: "block text-xs font-bold text-[var(--muted)] [overflow-wrap:anywhere]",
-                  children: [
-                    r.carLabel,
-                    " · ",
-                    r.city || "Ош",
-                    " · ",
-                    r.created
-                  ]
-                }, undefined, true, undefined, this),
-                /* @__PURE__ */ jsxDEV("span", {
-                  className: "block text-xs font-extrabold mt-0.5",
-                  children: [
-                    L("продавцов", "сатуучу"),
-                    ": ",
-                    (r.tgSentTo || []).length,
-                    " · ",
-                    L("открыли (Көрдү)", "ачты (Көрдү)"),
-                    ": ",
-                    (r.tgSeenBy || []).length,
-                    " · ",
-                    L("дали предложение (Сунуш берди)", "сунуш берди"),
-                    ": ",
-                    replies.filter((x) => x.requestId === r.id).length
-                  ]
-                }, undefined, true, undefined, this)
-              ]
-            }, r.id, true, undefined, this))
-          ]
-        }, undefined, true, undefined, this),
+        /* @__PURE__ */
+        /* @__PURE__ */
         /* @__PURE__ */ jsxDEV("div", {
           className: "bg-[var(--surface)] rounded-2xl p-4 shadow-sm space-y-2",
           children: [
